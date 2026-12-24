@@ -1,0 +1,28 @@
+const q = (category, question, options, answer, explanation) => ({ category, question, options, answer, explanation })
+
+export const aptitudeQuestions = [
+  q('Quantitative', 'A price rises from 240 to 300. What is the percentage increase?', ['20%', '25%', '30%', '35%'], 1, 'The increase is 60. Divide by the original 240 and multiply by 100 to get 25%.'),
+  q('Quantitative', 'Two quantities are in the ratio 3:5 and total 64. What is the smaller quantity?', ['16', '24', '32', '40'], 1, 'There are eight equal parts. Each is 8, so three parts are 24.'),
+  q('Quantitative', 'A train travels 180 km in 2.5 hours. What is its average speed?', ['60 km/h', '72 km/h', '75 km/h', '90 km/h'], 1, 'Speed is distance divided by time, so 180 / 2.5 = 72 km/h.'),
+  q('Quantitative', 'The average of 12, 18, 24 and x is 20. What is x?', ['20', '24', '26', '28'], 2, 'The total must be 80. Subtracting 54 gives 26.'),
+  q('Quantitative', 'A can finish a task in 6 days and B in 12 days. How long do they take together at constant rates?', ['3 days', '4 days', '6 days', '9 days'], 1, 'Their daily rates sum to 1/6 + 1/12 = 1/4 of the task.'),
+  q('Quantitative', 'An item costs 800 after a 20% discount. What was its original price?', ['960', '1000', '1040', '1200'], 1, 'The sale price is 80% of the original. 800 / 0.8 = 1000.'),
+  q('Quantitative', 'What is the simple interest on 5000 at 8% per year for 3 years?', ['1000', '1100', '1200', '1500'], 2, 'Principal × rate × time = 5000 × 0.08 × 3 = 1200.'),
+  q('Quantitative', 'A fair coin is tossed twice. What is the probability of exactly one head?', ['1/4', '1/3', '1/2', '3/4'], 2, 'Two of the four equally likely outcomes have exactly one head.'),
+  q('Logical reasoning', 'What comes next: 3, 7, 15, 31, …?', ['47', '61', '63', '65'], 2, 'Each term is twice the previous term plus one.'),
+  q('Logical reasoning', 'All analysts use spreadsheets. Mira is an analyst. What follows?', ['Mira uses spreadsheets', 'All spreadsheet users are analysts', 'Mira manages analysts', 'Nothing follows'], 0, 'The general statement applies to Mira because she is an analyst.'),
+  q('Logical reasoning', 'If Monday is day 1, what day is day 10?', ['Tuesday', 'Wednesday', 'Thursday', 'Friday'], 1, 'Day 8 is Monday again. Day 10 is Wednesday.'),
+  q('Logical reasoning', 'Which item does not belong with the others?', ['Triangle', 'Square', 'Circle', 'Rectangle'], 2, 'A circle has no straight sides. The other shapes are polygons.'),
+  q('Logical reasoning', 'A is taller than B. B is taller than C. Which statement must be true?', ['C is taller than A', 'A is taller than C', 'A and C are equal', 'B is tallest'], 1, 'The height ordering is A, then B, then C.'),
+  q('Logical reasoning', 'What comes next: 2, 6, 12, 20, 30, …?', ['36', '40', '42', '48'], 2, 'The differences are 4, 6, 8, 10. The next difference is 12.'),
+  q('Verbal', 'Choose the sentence with correct subject–verb agreement.', ['The team are submitting it yesterday.', 'The list of tasks is ready.', 'Each of the files are ready.', 'The results was clear.'], 1, 'The singular subject is “list,” so “is” agrees with it.'),
+  q('Verbal', 'Which word is closest in meaning to “concise”?', ['Brief', 'Uncertain', 'Detailed', 'Indirect'], 0, 'Concise means expressing something briefly and clearly.'),
+  q('Verbal', 'Complete the sentence: “The candidate prepared carefully, ___ she felt confident.”', ['yet', 'so', 'although', 'unless'], 1, '“So” connects the preparation to its result.'),
+  q('Verbal', 'Choose the most professional interview response.', ['I never make mistakes.', 'I would explain my approach and verify the result.', 'That question is pointless.', 'I always know every answer.'], 1, 'The response communicates a practical, verifiable approach.'),
+  q('Computer science', 'Which data structure follows last in, first out?', ['Queue', 'Stack', 'Set', 'Heap'], 1, 'A stack removes the most recently added item first.'),
+  q('Computer science', 'What is the time complexity of binary search on a sorted array?', ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], 1, 'Each comparison halves the remaining search space.'),
+  q('Computer science', 'Which SQL clause groups rows for an aggregate calculation?', ['ORDER BY', 'GROUP BY', 'LIMIT', 'DISTINCT'], 1, 'GROUP BY collects rows sharing the specified values.'),
+  q('Computer science', 'What is the average lookup time in a well-distributed hash table?', ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], 0, 'With a suitable hash function and load factor, average lookup is constant time.'),
+  q('Computer science', 'Which traversal visits a graph by distance from the starting node in an unweighted graph?', ['Depth-first search', 'Breadth-first search', 'Inorder traversal', 'Postorder traversal'], 1, 'Breadth-first search processes nodes in layers.'),
+  q('Computer science', 'What does a function return when it has no explicit return in Python?', ['0', 'False', 'None', 'An empty string'], 2, 'Python returns None implicitly when execution reaches the end of a function.'),
+]

@@ -1,0 +1,578 @@
+[
+  {
+    "slug": "pair-target-indices",
+    "title": "Pair Target Indices",
+    "topic": "Arrays & Hashing",
+    "difficulty": "Easy",
+    "statement": "Given a list of integers and a target, find the first pair of distinct positions whose values add to the target. Return zero-based positions in increasing order. If several pairs exist, choose the lexicographically smallest pair.",
+    "input_format": "The first line is n. The second line contains n integers. The third line contains target.",
+    "output_format": "Two zero-based indices, or -1 -1 when no pair exists.",
+    "constraints": "2 ≤ n ≤ 100000; values and target fit signed 32-bit integers.",
+    "examples": [
+      {
+        "input": "4\n2 7 11 15\n9\n",
+        "output": "0 1"
+      }
+    ],
+    "tags": [
+      "arrays",
+      "hash map",
+      "interview basics"
+    ]
+  },
+  {
+    "slug": "best-single-trade",
+    "title": "Best Single Trade",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "statement": "A sequence records an asset price on each day. Choose one day to buy and a later day to sell. Return the greatest positive profit, or zero when no profitable trade exists.",
+    "input_format": "n followed by n daily prices.",
+    "output_format": "One integer: maximum profit.",
+    "constraints": "1 ≤ n ≤ 200000; 0 ≤ price ≤ 10^9.",
+    "examples": [
+      {
+        "input": "6\n7 1 5 3 6 4\n",
+        "output": "5"
+      }
+    ],
+    "tags": [
+      "arrays",
+      "greedy",
+      "interview basics"
+    ]
+  },
+  {
+    "slug": "balanced-symbols",
+    "title": "Balanced Symbols",
+    "topic": "Stacks",
+    "difficulty": "Easy",
+    "statement": "A string contains only (), [], and {}. Decide whether every opening symbol is closed by the same kind of symbol in the correct nesting order.",
+    "input_format": "One line containing the symbol string (it may be empty).",
+    "output_format": "YES if balanced; otherwise NO.",
+    "constraints": "0 ≤ string length ≤ 200000.",
+    "examples": [
+      {
+        "input": "{[()]}\n",
+        "output": "YES"
+      }
+    ],
+    "tags": [
+      "stack",
+      "strings",
+      "fundamentals"
+    ]
+  },
+  {
+    "slug": "longest-distinct-segment",
+    "title": "Longest Distinct Segment",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "statement": "For a string with no spaces, find the length of its longest contiguous segment that contains no repeated character.",
+    "input_format": "One line containing a string; an empty line is allowed.",
+    "output_format": "One integer: the maximum length.",
+    "constraints": "0 ≤ string length ≤ 200000; input contains visible ASCII characters.",
+    "examples": [
+      {
+        "input": "pwwkew\n",
+        "output": "3"
+      }
+    ],
+    "tags": [
+      "sliding window",
+      "hash map",
+      "strings"
+    ]
+  },
+  {
+    "slug": "first-sorted-match",
+    "title": "First Sorted Match",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "statement": "Given a non-decreasing integer array, return the first index containing the target. If it is absent, return -1.",
+    "input_format": "n, then n sorted integers, then target.",
+    "output_format": "The zero-based first matching index, or -1.",
+    "constraints": "0 ≤ n ≤ 200000.",
+    "examples": [
+      {
+        "input": "7\n1 2 2 2 5 8 9\n2\n",
+        "output": "1"
+      }
+    ],
+    "tags": [
+      "binary search",
+      "arrays"
+    ]
+  },
+  {
+    "slug": "maximum-segment-sum",
+    "title": "Maximum Segment Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "statement": "Find the largest sum of any non-empty contiguous segment in an integer array.",
+    "input_format": "n followed by n integers.",
+    "output_format": "One integer: the largest segment sum.",
+    "constraints": "1 ≤ n ≤ 200000; each value is between -10^9 and 10^9.",
+    "examples": [
+      {
+        "input": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+        "output": "6"
+      }
+    ],
+    "tags": [
+      "Kadane algorithm",
+      "arrays",
+      "dynamic programming"
+    ]
+  },
+  {
+    "slug": "rotate-sequence-right",
+    "title": "Rotate a Sequence Right",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "statement": "Move the final k elements of a sequence to its beginning while preserving the order of both parts. k may exceed the sequence length.",
+    "input_format": "n and k, followed by n integers.",
+    "output_format": "The rotated sequence on one line; print an empty line when n is zero.",
+    "constraints": "0 ≤ n ≤ 200000; 0 ≤ k ≤ 10^18.",
+    "examples": [
+      {
+        "input": "5 2\n1 2 3 4 5\n",
+        "output": "4 5 1 2 3"
+      }
+    ],
+    "tags": [
+      "arrays",
+      "modular arithmetic"
+    ]
+  },
+  {
+    "slug": "normalized-palindrome",
+    "title": "Normalized Palindrome",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "statement": "Determine whether a line reads the same forward and backward after removing every character except letters and digits and ignoring letter case.",
+    "input_format": "One complete line of text.",
+    "output_format": "YES or NO.",
+    "constraints": "Line length ≤ 200000.",
+    "examples": [
+      {
+        "input": "A man, a plan, a canal: Panama\n",
+        "output": "YES"
+      }
+    ],
+    "tags": [
+      "two pointers",
+      "strings"
+    ]
+  },
+  {
+    "slug": "product-except-position",
+    "title": "Product Except This Position",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "statement": "For each position, output the product of all values at other positions. Do not use division. The product of any test case fits signed 64-bit range.",
+    "input_format": "n followed by n integers.",
+    "output_format": "n space-separated products.",
+    "constraints": "2 ≤ n ≤ 100000; test products fit signed 64-bit range.",
+    "examples": [
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "24 12 8 6"
+      }
+    ],
+    "tags": [
+      "arrays",
+      "prefix/suffix products"
+    ]
+  },
+  {
+    "slug": "minimum-coin-count",
+    "title": "Minimum Coin Count",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "statement": "Given coin values that may be used any number of times, find the fewest coins needed to make the target amount. If it cannot be made, return -1.",
+    "input_format": "n and target amount, followed by n positive coin values.",
+    "output_format": "One integer: the minimum number of coins or -1.",
+    "constraints": "1 ≤ n ≤ 30; 0 ≤ target ≤ 10000; coin values ≤ 10000.",
+    "examples": [
+      {
+        "input": "3 6\n1 3 4\n",
+        "output": "2"
+      }
+    ],
+    "tags": [
+      "dynamic programming",
+      "unbounded knapsack"
+    ]
+  },
+  {
+    "slug": "staircase-ways",
+    "title": "Staircase Ways",
+    "topic": "Dynamic Programming",
+    "difficulty": "Easy",
+    "statement": "A student can climb one or two steps at a time. Count the distinct ways to reach step n. Return the answer modulo 1,000,000,007.",
+    "input_format": "One integer n.",
+    "output_format": "One integer: the number of ways modulo 1,000,000,007.",
+    "constraints": "0 ≤ n ≤ 1000000.",
+    "examples": [
+      {
+        "input": "5\n",
+        "output": "8"
+      }
+    ],
+    "tags": [
+      "dynamic programming",
+      "fibonacci"
+    ]
+  },
+  {
+    "slug": "island-count",
+    "title": "Island Count",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "statement": "A rectangular map uses 1 for land and 0 for water. Count groups of land connected horizontally or vertically. Diagonal contact does not connect groups.",
+    "input_format": "Rows and columns, then one string of 0/1 characters per row.",
+    "output_format": "One integer: number of land groups.",
+    "constraints": "1 ≤ rows, columns ≤ 500; total cells ≤ 200000.",
+    "examples": [
+      {
+        "input": "4 5\n11000\n11000\n00100\n00011\n",
+        "output": "3"
+      }
+    ],
+    "tags": [
+      "graphs",
+      "BFS",
+      "DFS",
+      "grid"
+    ]
+  },
+  {
+    "slug": "top-k-frequency",
+    "title": "Top K by Frequency",
+    "topic": "Hashing & Sorting",
+    "difficulty": "Medium",
+    "statement": "Return the k values that occur most often. Break equal-frequency ties by smaller numeric value first.",
+    "input_format": "n and k, followed by n integers.",
+    "output_format": "k integers in ranked order.",
+    "constraints": "1 ≤ k ≤ number of distinct values ≤ n ≤ 200000.",
+    "examples": [
+      {
+        "input": "6 2\n1 1 1 2 2 3\n",
+        "output": "1 2"
+      }
+    ],
+    "tags": [
+      "hash map",
+      "heap",
+      "sorting"
+    ]
+  },
+  {
+    "slug": "next-greater-values",
+    "title": "Next Greater Values",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "statement": "For every array position, find the first value to its right that is strictly greater. Use -1 when no such value exists.",
+    "input_format": "n followed by n integers.",
+    "output_format": "n space-separated next-greater values.",
+    "constraints": "1 ≤ n ≤ 200000.",
+    "examples": [
+      {
+        "input": "5\n2 1 2 4 3\n",
+        "output": "4 2 4 -1 -1"
+      }
+    ],
+    "tags": [
+      "monotonic stack",
+      "arrays"
+    ]
+  },
+  {
+    "slug": "shortest-cover-window",
+    "title": "Shortest Cover Window",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "statement": "Given positive numbers and a positive target, find the length of the shortest contiguous segment whose sum is at least the target. Return zero if none exists.",
+    "input_format": "target and n, followed by n positive integers.",
+    "output_format": "One integer: shortest length, or zero.",
+    "constraints": "1 ≤ n ≤ 200000; values and target ≤ 10^9.",
+    "examples": [
+      {
+        "input": "7 6\n2 3 1 2 4 3\n",
+        "output": "2"
+      }
+    ],
+    "tags": [
+      "sliding window",
+      "two pointers"
+    ]
+  },
+  {
+    "slug": "merge-sorted-streams",
+    "title": "Merge Sorted Streams",
+    "topic": "Two Pointers",
+    "difficulty": "Easy",
+    "statement": "Merge two non-decreasing integer sequences into one non-decreasing sequence. Preserve duplicate values.",
+    "input_format": "n and m, then n integers, then m integers.",
+    "output_format": "All n+m values in sorted order on one line.",
+    "constraints": "0 ≤ n,m ≤ 200000.",
+    "examples": [
+      {
+        "input": "3 4\n1 4 8\n2 3 7 9\n",
+        "output": "1 2 3 4 7 8 9"
+      }
+    ],
+    "tags": [
+      "two pointers",
+      "sorting",
+      "arrays"
+    ]
+  },
+  {
+    "slug": "longest-common-start",
+    "title": "Longest Common Start",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "statement": "Find the longest prefix shared by every word in a list. If no character is shared, print a dash.",
+    "input_format": "n followed by n whitespace-separated words.",
+    "output_format": "The common prefix, or - when it is empty.",
+    "constraints": "1 ≤ n ≤ 10000; each word length ≤ 1000.",
+    "examples": [
+      {
+        "input": "3\nflower flow flight\n",
+        "output": "fl"
+      }
+    ],
+    "tags": [
+      "strings",
+      "prefix scan"
+    ]
+  },
+  {
+    "slug": "anagram-family-count",
+    "title": "Anagram Family Count",
+    "topic": "Hashing & Sorting",
+    "difficulty": "Medium",
+    "statement": "Words belong to the same family when their letters can be rearranged to match. Count how many distinct families appear. Letter case is significant.",
+    "input_format": "n followed by n lowercase words.",
+    "output_format": "One integer: number of distinct anagram families.",
+    "constraints": "1 ≤ n ≤ 100000; total characters ≤ 1000000.",
+    "examples": [
+      {
+        "input": "6\neat tea tan ate nat bat\n",
+        "output": "3"
+      }
+    ],
+    "tags": [
+      "hashing",
+      "strings",
+      "sorting"
+    ]
+  },
+  {
+    "slug": "grid-shortest-route",
+    "title": "Grid Shortest Route",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "statement": "A grid contains 0 for open cells and 1 for blocked cells. Starting at the top-left, find the fewest moves to the bottom-right using only four-directional moves. A move enters one adjacent cell. Return -1 when no route exists.",
+    "input_format": "Rows and columns followed by the grid rows. The start and destination are open unless the grid has one cell.",
+    "output_format": "One integer: shortest number of moves.",
+    "constraints": "1 ≤ rows, columns ≤ 500; total cells ≤ 200000.",
+    "examples": [
+      {
+        "input": "3 4\n0001\n0100\n0000\n",
+        "output": "5"
+      }
+    ],
+    "tags": [
+      "BFS",
+      "graphs",
+      "grid"
+    ]
+  },
+  {
+    "slug": "minimum-room-count",
+    "title": "Minimum Room Count",
+    "topic": "Intervals",
+    "difficulty": "Medium",
+    "statement": "Each meeting has a start and end time. Find the minimum number of rooms needed so that overlapping meetings can happen at the same time. A meeting ending at time t does not overlap one starting at t.",
+    "input_format": "n followed by n start/end pairs.",
+    "output_format": "One integer: minimum rooms required.",
+    "constraints": "0 ≤ n ≤ 200000; start < end.",
+    "examples": [
+      {
+        "input": "3\n0 30\n5 10\n15 20\n",
+        "output": "2"
+      }
+    ],
+    "tags": [
+      "sorting",
+      "sweep line",
+      "intervals"
+    ]
+  },
+  {
+    "slug": "daily-price-span",
+    "title": "Daily Price Span",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "statement": "For each day, count consecutive days ending today whose price was no greater than today's price. The count always includes today.",
+    "input_format": "n followed by n daily prices.",
+    "output_format": "n space-separated span values.",
+    "constraints": "1 ≤ n ≤ 200000; 0 ≤ price ≤ 10^9.",
+    "examples": [
+      {
+        "input": "7\n100 80 60 70 60 75 85\n",
+        "output": "1 1 1 2 1 4 6"
+      }
+    ],
+    "tags": [
+      "monotonic stack",
+      "arrays"
+    ]
+  },
+  {
+    "slug": "bracket-maximum-depth",
+    "title": "Bracket Maximum Depth",
+    "topic": "Stacks",
+    "difficulty": "Easy",
+    "statement": "A string contains only parentheses. Return the maximum nesting depth if it is well-formed. Return -1 if a closing bracket appears too early or brackets remain open.",
+    "input_format": "One line containing parentheses (possibly empty).",
+    "output_format": "One integer: maximum depth, or -1 when invalid.",
+    "constraints": "0 ≤ length ≤ 200000.",
+    "examples": [
+      {
+        "input": "(()())\n",
+        "output": "2"
+      }
+    ],
+    "tags": [
+      "stack",
+      "strings"
+    ]
+  },
+  {
+    "slug": "count-target-segments",
+    "title": "Count Target-Sum Segments",
+    "topic": "Prefix Sums",
+    "difficulty": "Medium",
+    "statement": "Count the number of non-empty contiguous segments whose values sum exactly to the target. Values may be negative.",
+    "input_format": "n and target followed by n integers.",
+    "output_format": "One integer: number of matching segments.",
+    "constraints": "1 ≤ n ≤ 200000; result fits signed 64-bit range.",
+    "examples": [
+      {
+        "input": "3 2\n1 1 1\n",
+        "output": "2"
+      }
+    ],
+    "tags": [
+      "prefix sums",
+      "hash map"
+    ]
+  },
+  {
+    "slug": "kth-largest-value",
+    "title": "Kth Largest Value",
+    "topic": "Heaps & Sorting",
+    "difficulty": "Medium",
+    "statement": "Return the value that would appear in position k if the array were sorted from largest to smallest. Equal values occupy separate positions.",
+    "input_format": "n and k followed by n integers.",
+    "output_format": "One integer: the kth largest value.",
+    "constraints": "1 ≤ k ≤ n ≤ 200000.",
+    "examples": [
+      {
+        "input": "5 2\n3 2 1 5 6\n",
+        "output": "5"
+      }
+    ],
+    "tags": [
+      "heap",
+      "quickselect",
+      "sorting"
+    ]
+  },
+  {
+    "slug": "unique-difference-pairs",
+    "title": "Unique Difference Pairs",
+    "topic": "Hashing & Sorting",
+    "difficulty": "Easy",
+    "statement": "Count unique unordered value pairs whose absolute difference is exactly k. Repeated copies of a value do not create duplicate pairs.",
+    "input_format": "n and non-negative k followed by n integers.",
+    "output_format": "One integer: number of distinct pairs.",
+    "constraints": "1 ≤ n ≤ 200000; 0 ≤ k ≤ 10^9.",
+    "examples": [
+      {
+        "input": "5 1\n1 5 3 4 2\n",
+        "output": "4"
+      }
+    ],
+    "tags": [
+      "hash set",
+      "sorting",
+      "arrays"
+    ]
+  },
+  {
+    "slug": "first-missing-positive",
+    "title": "First Missing Positive",
+    "topic": "Arrays",
+    "difficulty": "Hard",
+    "statement": "Find the smallest positive integer absent from an unsorted integer sequence. Aim for linear time and constant extra space beyond the input storage.",
+    "input_format": "n followed by n integers.",
+    "output_format": "One positive integer.",
+    "constraints": "1 ≤ n ≤ 200000; values fit signed 32-bit integers.",
+    "examples": [
+      {
+        "input": "5\n3 4 -1 1 2\n",
+        "output": "5"
+      }
+    ],
+    "tags": [
+      "arrays",
+      "index placement",
+      "interview challenge"
+    ]
+  },
+  {
+    "slug": "longest-shared-subsequence",
+    "title": "Longest Shared Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "statement": "Given two strings, find the length of their longest subsequence that appears in both strings in the same relative order. Characters need not be adjacent.",
+    "input_format": "Two lines, one string per line.",
+    "output_format": "One integer: subsequence length.",
+    "constraints": "Each string length ≤ 2000; characters are lowercase English letters.",
+    "examples": [
+      {
+        "input": "abcde\nace\n",
+        "output": "3"
+      }
+    ],
+    "tags": [
+      "dynamic programming",
+      "strings"
+    ]
+  },
+  {
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "topic": "Deque & Sliding Window",
+    "difficulty": "Hard",
+    "statement": "For every contiguous window of width k, output its maximum value.",
+    "input_format": "n and k followed by n integers.",
+    "output_format": "n-k+1 space-separated maxima.",
+    "constraints": "1 ≤ k ≤ n ≤ 200000.",
+    "examples": [
+      {
+        "input": "8 3\n1 3 -1 -3 5 3 6 7\n",
+        "output": "3 3 5 5 6 7"
+      }
+    ],
+    "tags": [
+      "deque",
+      "sliding window",
+      "arrays"
+    ]
+  }
+]

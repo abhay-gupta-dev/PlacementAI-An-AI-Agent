@@ -1,0 +1,4 @@
+export default function MetricCard({ icon: Icon, label, value, detail, color = 'lime', children }) {
+  const colors = { lime: 'bg-lime-400/10 text-lime-300', violet: 'bg-violet-400/10 text-violet-300', blue: 'bg-sky-400/10 text-sky-300', orange: 'bg-orange-400/10 text-orange-300' }
+  return <div className="card p-5"><div className="flex items-start justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-lg ${colors[color]}`}><Icon size={18} strokeWidth={1.8}/></div>{detail && <span className="rounded-full bg-white/[.04] px-2.5 py-1 text-[10px] font-medium text-zinc-400">{detail}</span>}</div><p className="mt-5 text-[11px] font-medium text-zinc-500">{label}</p><div className="mt-1 flex items-end justify-between"><p className="text-2xl font-semibold tracking-tight">{value}</p>{children}</div></div>
+}
