@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Bookmark, Search } from 'lucide-react'
+import JobListingCard from '../components/JobListingCard.jsx'
 import api from '../services/api.js'
 import { ErrorNotice, Loading, PageHeading } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -60,16 +61,9 @@ export default function JobsPage() {
       {(data.notes || []).map(note => <p key={note} className="notice mb-3">{note}</p>)}
       <p className="mb-4 text-xs text-zinc-500">Sources · {Object.entries(data.attribution || {}).map(([name, url]) => <a className="mr-3 underline" href={url} key={name} target="_blank" rel="noreferrer">{name}</a>)} Remote eligibility varies by listing.</p>
       {busy ? <Loading label="Searching job sources…"/> : !data.results.length ? <div className="empty-card">No matches. Try a broader role or clear filters.</div> :
-        <div className="grid gap-3">{data.results.map(job => <article className="card p-5" key={job.source + job.id}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><span className="rounded-full border border-line px-2 py-1 text-xs">{job.provider}</span>
-              <h2 className="mt-2 text-lg font-semibold">{job.title}</h2><p className="text-sm text-zinc-500">{job.company} · {job.location}</p></div>
-            <div className="flex gap-2"><button disabled={job.saved} className="secondary-button" onClick={() => save(job)}><Bookmark size={14}/>{job.saved ? 'Saved' : 'Save'}</button>
-              <a className="primary-button" href={job.url} target="_blank" rel="noreferrer">Apply <ArrowUpRight size={14}/></a></div>
-          </div>
-          <p className="mt-3 line-clamp-3 text-sm text-zinc-500">{job.description}</p>
-          <p className="mt-2 text-xs text-zinc-500">{[job.employment_type, job.experience_level, job.published_date?.slice(0, 10)].filter(Boolean).join(' · ')}</p>
-        </article>)}</div>}
+        <div className="job-listing-grid">{data.results.map(job => <JobListingCard key={job.source + job.id} job={job}>
+          <button disabled={job.saved} className="secondary-button" onClick={() => save(job)}><Bookmark size={14}/>{job.saved ? 'Saved' : 'Save'}</button>
+        </JobListingCard>)}</div>}
       <div className="mt-4 flex items-center justify-between gap-2">
         <button className="secondary-button" disabled={busy || data.page <= 1} onClick={() => search(query, data.page - 1)}>Previous</button>
         <span className="text-xs">Page {data.page} · {data.total} matches</span>

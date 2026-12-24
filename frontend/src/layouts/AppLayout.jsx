@@ -1,16 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Navigate, Outlet, useNavigate } from 'react-router-dom'
 import Sidebar from '../components/Sidebar.jsx'
 import PreparationNav from '../components/PreparationNav.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAppearance } from '../context/AppearanceContext.jsx'
+import { recordVisit } from '../services/visits.js'
 
 export default function AppLayout() {
-  const { token, loading, logout } = useAuth()
+  const { token, user, loading, logout } = useAuth()
   const { sidebarCollapsed, setSidebarCollapsed } = useAppearance()
   const [mobileOpen, setMobileOpen] = useState(false)
   const navigate = useNavigate()
+  useEffect(() => {
+    if (!user?.id || !token) return
+    const record = () => {
+      if (document.visibilityState === 'visible') recordVisit(user.id).catch(() => {})
+    }
+    record()
+    document.addEventListener('visibilitychange', record)
+    const timer = window.setInterval(record, 60_000)
+    return () => { document.removeEventListener('visibilitychange', record); window.clearInterval(timer) }
+  }, [user?.id, token])
   if (loading) return <div className="grid min-h-screen place-items-center bg-canvas text-sm text-zinc-500">Loading your workspace…</div>
   if (!token) return <Navigate to="/login" replace />
   function toggleSidebar() {

@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { BarChart3, BookOpen, BriefcaseBusiness, Code2, FilePenLine, FileUser, LayoutDashboard, LogOut, Map, MessagesSquare, PanelLeftClose, PanelLeftOpen, Settings2, Sparkles, UserRound, Languages } from 'lucide-react'
+import { BarChart3, BookOpen, BriefcaseBusiness, Code2, FilePenLine, FileUser, LayoutDashboard, LogOut, Map, MessagesSquare, PanelLeftClose, PanelLeftOpen, Settings2, Sparkles, UserRound, Languages, Link2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const items = [
@@ -20,6 +20,7 @@ const items = [
   ['Learning roadmap', '/roadmap', Map],
   ['Progress', '/progress', BarChart3],
   ['Profile', '/profile', UserRound],
+  ['My platform profiles', '/profiles', Link2],
   ['Settings', '/settings', Settings2],
 ]
 
@@ -31,13 +32,13 @@ export default function Sidebar({ mobileOpen, collapsed, onToggle, onNavigate, o
     <aside className="workspace-sidebar fixed inset-y-0 left-0 z-40 flex flex-col overflow-y-auto border-r border-line"
       data-collapsed={collapsed} data-mobile-open={mobileOpen}>
       <div className="sidebar-toolbar">
-        <NavLink to="/" className="sidebar-brand-icon" aria-label="PlacementAI overview">
-          <img src="/placementai-icon.png" alt="" />
-        </NavLink>
         <button type="button" className="sidebar-toggle" onClick={onToggle} aria-label="Toggle sidebar" title="Show or hide sidebar">
           <span className="sidebar-close-icon"><PanelLeftClose size={19} /></span>
           <span className="sidebar-open-icon"><PanelLeftOpen size={19} /></span>
         </button>
+        <NavLink to="/" className="sidebar-brand-icon" aria-label="PlacementAI overview" onClick={onNavigate}>
+          <img src="/placementai-icon.png" alt="" />
+        </NavLink>
         <div className="sidebar-content"><p className="text-[15px] font-semibold">PlacementAI</p><p className="text-[10px] text-zinc-500">CAREER WORKSPACE</p></div>
       </div>
       <div className="sidebar-content sidebar-details">

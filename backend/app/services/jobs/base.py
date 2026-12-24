@@ -2,13 +2,47 @@
 import html
 import re
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from urllib.parse import urlparse
+
+
+class TextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.hidden = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "pre", "code"):
+            self.hidden.append(tag)
+        elif not self.hidden:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if self.hidden and tag == self.hidden[-1]:
+            self.hidden.pop()
+        if not self.hidden:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
 
 
 def plain(value) -> str:
     if isinstance(value, list):
         value = ", ".join(str(part) for part in value)
-    return " ".join(html.unescape(re.sub(r"<[^>]*>", " ", str(value or ""))).split())
+    text = str(value or "")
+    for _ in range(3):
+        decoded = html.unescape(text)
+        if decoded == text:
+            break
+        text = decoded
+    text = re.sub(r"```[\s\S]*?```", " ", text)
+    parser = TextExtractor()
+    parser.feed(text)
+    parser.close()
+    return " ".join("".join(parser.parts).split())
 
 
 def date_string(value) -> str | None:

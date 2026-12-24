@@ -5,22 +5,9 @@ import api from '../services/api.js'
 import MetricCard from '../components/MetricCard.jsx'
 import { EmptyState, ErrorNotice, Loading, Panel, PageHeading } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import OrbitVisual from '../components/OrbitVisual.jsx'
 import CommunityNotesWidget from '../components/CommunityNotesWidget.jsx'
 import PracticeHistorySummary from '../components/PracticeHistorySummary.jsx'
-
-function WeeklyActivityChart({ days }) {
-  const max = Math.max(1, ...days.map(day => day.count || 0))
-  return <div className="flex h-full items-end gap-2 sm:gap-4" role="img" aria-label="Completed preparation activities by day for the last seven days">
-    {days.map((day, index) => <div key={`${day.day}-${index}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-      <span className="text-[10px] tabular-nums text-zinc-500">{day.count || 0}</span>
-      <div className="flex h-[72%] w-full items-end overflow-hidden rounded-t-md bg-white/[.025]">
-        <div title={`${day.count || 0} activities`} className="w-full rounded-t-md bg-gradient-to-t from-lime-500/75 to-lime-300 transition-all duration-500" style={{ height: `${Math.max(4, ((day.count || 0) / max) * 100)}%` }} />
-      </div>
-      <span className="text-[10px] text-zinc-600">{day.day}</span>
-    </div>)}
-  </div>
-}
+import ActivityHeatmap from '../components/ActivityHeatmap.jsx'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -33,10 +20,7 @@ export default function Dashboard() {
     <PageHeading eyebrow="YOUR PLACEMENT WORKSPACE" title={`Welcome back, ${user?.name?.split(' ')[0] || 'there'}.`} description={`${summary?.user?.target_role || 'Choose a target role'} · ${summary?.user?.preferred_location || 'Choose a location'} · Find your next opportunity and make steady progress toward it.`} />
     <ErrorNotice error={error} />
     <PracticeHistorySummary />
-    <section className="dashboard-orbit">
-      <div><p className="text-[10px] font-semibold tracking-[.18em] text-violet-300">PLACEMENTAI STUDIO</p><h2 className="mt-2 text-xl font-semibold tracking-tight">Your preparation, in motion.</h2><p className="mt-2 text-xs leading-relaxed text-zinc-400">Explore your next practice session, interview, or opportunity below.</p></div>
-      <OrbitVisual />
-    </section>
+    <ActivityHeatmap />
     {loading ? <Loading label="Loading your real activity…" /> : <>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard icon={BriefcaseBusiness} label="Jobs in your pipeline" value={metrics.jobs_saved || 0} detail={`${metrics.jobs_applied || 0} applied`} color="blue" />
@@ -44,10 +28,7 @@ export default function Dashboard() {
         <MetricCard icon={MessagesSquare} label="Mock interviews" value={metrics.interviews_completed || 0} detail={metrics.average_interview_score ? `Avg ${metrics.average_interview_score}/10` : 'No score yet'} color="lime" />
         <MetricCard icon={FileUser} label="Latest resume score" value={metrics.latest_resume_score ?? '—'} detail={metrics.latest_resume_score == null ? 'Analyze a resume first' : 'AI estimate · /100'} color="orange" />
       </section>
-      <section className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title="Your last 7 days" description="Completed preparation activities">
-          <div className="h-[220px]">{summary?.weekly_activity?.some(item => item.count > 0) ? <WeeklyActivityChart days={summary.weekly_activity} /> : <EmptyState title="Your activity will show up here" description="Complete a practice problem or mock interview to start building your history." />}</div>
-        </Panel>
+      <section className="mt-5">
         <Panel title="Quick start" description="Pick up the preparation task you need today">
           <div className="space-y-2">{[
             { to: '/discover', icon: BriefcaseBusiness, title: 'Discover engineering jobs', desc: 'Search multiple live job boards', color: 'text-sky-300 bg-sky-400/10' },

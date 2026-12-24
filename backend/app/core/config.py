@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     jobicy_base_url: str = "https://jobicy.com/api/v2/remote-jobs"
     arbeitnow_enabled: bool = True
     arbeitnow_base_url: str = "https://www.arbeitnow.com/api/job-board-api"
+    greenhouse_enabled: bool = True
+    lever_enabled: bool = True
     job_cache_ttl: int = 1800
     job_request_timeout: float = 15
     max_resume_bytes: int = 5_000_000

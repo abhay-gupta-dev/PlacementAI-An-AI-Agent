@@ -273,6 +273,13 @@
 /* Keep the brand and sidebar control visible in both sidebar states. */
 .sidebar-brand-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;overflow:hidden}
 .sidebar-brand-icon img,.mobile-brand-icon{width:100%;height:100%;object-fit:contain}
+.sidebar-toolbar .sidebar-content{min-width:0;white-space:nowrap}
+.sidebar-toolbar .sidebar-toggle{width:32px;height:32px}
+@media(min-width:1024px){
+  .workspace-sidebar[data-collapsed="true"]{width:88px}
+  .workspace-sidebar[data-collapsed="true"] .sidebar-toolbar{gap:6px;padding:8px}
+  .workspace-main.sidebar-collapsed{padding-left:88px}
+}
 .sidebar-toolbar{gap:7px}
 @media(min-width:1024px){
  .workspace-sidebar[data-collapsed="true"]{width:92px}
@@ -298,3 +305,17 @@
 [data-theme="light"] .quick-start-link{background:#f0f2f8;color:#25283a;border-color:#e1e4ed}
 [data-theme="light"] .quick-start-link:hover,[data-theme="light"] .quick-start-link:focus-visible{background:#e5e9f7;border-color:#b6bdd8;color:#25283a}
 [data-theme="light"] .quick-start-description,[data-theme="light"] .quick-start-arrow{color:#596074}
+
+.job-listing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.job-listing-card{display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;gap:0;padding:20px;border:1px solid #343c50;border-radius:16px;background:radial-gradient(ellipse at 100% 0%,#29274a 0%,transparent 48%),linear-gradient(145deg,#171d2a,#111620);color:#e6e9f2;transition:border-color .2s,transform .2s}
+.job-listing-card:hover{border-color:#596a91;transform:translateY(-2px)}
+.job-listing-top,.job-location,.job-card-actions{display:flex;align-items:center;gap:10px}
+.job-company-mark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#393459;color:#ded7ff;font-size:15px;font-weight:700}
+.job-company-name{font-size:14px;font-weight:650}.job-source{font-size:11px;color:#a4adc4}
+.job-listing-title{margin-top:16px;font-size:19px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.job-location{margin-top:8px;font-size:13px;color:#aab5cc}.job-location svg{flex:none}
+.job-summary{margin:12px 0;font-size:13px;line-height:1.55;color:#b9c1d2;overflow-wrap:anywhere}
+.job-card-actions{flex-wrap:wrap;margin-top:auto;padding-top:15px}
+[data-theme="light"] .job-listing-card{background:radial-gradient(ellipse at 100% 0%,#e5e0ff,transparent 48%),linear-gradient(145deg,#fff,#f3f5fb);border-color:#d2d8e7;color:#25283a}
+[data-theme="light"] .job-company-mark{background:#e8e3ff;color:#51409b}
+[data-theme="light"] .job-source,[data-theme="light"] .job-location,[data-theme="light"] .job-summary{color:#535d72}

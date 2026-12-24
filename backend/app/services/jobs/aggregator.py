@@ -2,21 +2,27 @@
 import asyncio
 import re
 import time
+from collections import defaultdict, deque
 
 import httpx
 
 from app.core.config import settings
 from app.services.jobs import arbeitnow, jobicy, remotive
+from app.services.jobs.company_boards import fetch_boards
 
 PROVIDERS = {
     "Remotive": remotive.normalize,
     "Jobicy": jobicy.normalize,
     "Arbeitnow": arbeitnow.normalize,
+    "Greenhouse": None,
+    "Lever": None,
 }
 ATTRIBUTION = {
     "Remotive": "https://remotive.com/",
     "Jobicy": "https://jobicy.com/",
     "Arbeitnow": "https://www.arbeitnow.com/",
+    "Greenhouse": "https://www.greenhouse.com/",
+    "Lever": "https://www.lever.co/",
 }
 _cache: dict[str, tuple[float, list[dict], str | None]] = {}
 _locks: dict[str, asyncio.Lock] = {}
@@ -28,6 +34,8 @@ def provider_config(name):
         "Remotive": (settings.remotive_enabled, settings.remotive_base_url, 21600),
         "Jobicy": (settings.jobicy_enabled, settings.jobicy_base_url, 3600),
         "Arbeitnow": (settings.arbeitnow_enabled, settings.arbeitnow_base_url, 0),
+        "Greenhouse": (settings.greenhouse_enabled, "", 1800),
+        "Lever": (settings.lever_enabled, "", 1800),
     }[name]
 
 
@@ -41,6 +49,14 @@ async def fetch_feed(name: str) -> tuple[list[dict], str | None]:
         cached = _cache.get(name)
         if cached and time.monotonic() - cached[0] < (max(300, minimum_interval) if cached[2] else ttl):
             return cached[1], cached[2]
+        if name in ("Greenhouse", "Lever"):
+            rows, failures, total = await fetch_boards(name)
+            note = f"{name}: {failures} of {total} company boards could not be reached." if failures else None
+            if failures == total and cached and cached[1]:
+                rows = cached[1]
+                note += " Showing previously retrieved listings."
+            _cache[name] = (time.monotonic(), rows, note)
+            return rows, note
         rows = []
         try:
             async with httpx.AsyncClient(timeout=settings.job_request_timeout, follow_redirects=True) as client:
@@ -95,6 +111,24 @@ def deduplicate(rows: list[dict]) -> list[dict]:
     return unique
 
 
+def diversify(rows: list[dict]) -> list[dict]:
+    """Interleave sources and employers while preserving each group's original order."""
+    groups = defaultdict(lambda: defaultdict(deque))
+    for row in rows:
+        groups[row["provider"]][row["company"]].append(row)
+    sources = deque(deque(companies.values()) for companies in groups.values())
+    result = []
+    while sources:
+        companies = sources.popleft()
+        company = companies.popleft()
+        result.append(company.popleft())
+        if company:
+            companies.append(company)
+        if companies:
+            sources.append(companies)
+    return result
+
+
 def filter_jobs(rows, keyword="", location="", remote=False, internship=False, experience=""):
     terms = re.findall(r"[\w+#]+", keyword.casefold())
     results = []
@@ -130,6 +164,7 @@ async def search_jobs(keyword="", location="", remote=False, internship=False, e
     rows = deduplicate([row for feed, _ in feeds for row in feed])
     rows = filter_jobs(rows, keyword, location, remote, internship, experience)
     rows.sort(key=lambda row: (normalized(row["title"]) == normalized(keyword), row["published_date"] or ""), reverse=True)
+    rows = diversify(rows)
     total = len(rows)
     offset = (page - 1) * page_size
     result = {"results": rows[offset:offset + page_size], "total": total, "page": page,

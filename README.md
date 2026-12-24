@@ -2,6 +2,16 @@
 
 Native assistant setup and tool reference are in [Placement agent guide](docs/PLACEMENT_AGENT.md). See the [implementation report](docs/PLACEMENT_AGENT_REPORT.md) for validation results and limitations.
 
+## Expanded job and coding catalogs
+
+Job discovery combines public feeds with published company postings from Greenhouse and Lever. Results are deduplicated, mixed across employers and sources, and paginated. Availability and counts vary. Unstop links open its own job and internship pages; its listings are not imported.
+
+The coding workspace bundles 1,000 LeetCode link records and 1,000 Codeforces link records plus the original practice bank. It displays titles, difficulty and available tags, and opens the source for the full problem. It does not copy statements or solutions. GeeksforGeeks links open related searches where an exact link is unavailable.
+
+LeetCode link metadata was imported from the [public metadata catalog](https://github.com/juyingnan/leetcode_problems). Codeforces metadata comes from its [public problemset API](https://codeforces.com/apiHelp/methods#problemset.problems). To refresh the bundled catalogs from the backend directory, run `python -m app.commands.import_leetcode_links` and `python -m app.commands.import_codeforces_links`. The workspace itself uses the bundled files.
+
+Company feeds use the [Greenhouse Job Board API](https://docs.greenhouse.io/job-board) and [Lever Postings API](https://github.com/lever/postings-api). Individual board availability may vary. Set `GREENHOUSE_ENABLED` or `LEVER_ENABLED` to `false` to disable either feed.
+
 PlacementAI is an independent placement preparation workspace for engineering students and early-career candidates. It brings coding practice, spoken mock interviews, resume feedback, personalized engineering job search, learning roadmaps, and progress tracking into one account. It is not tied to a college.
 
 The graduation-cap image supplied for this project is the browser favicon and app logo.

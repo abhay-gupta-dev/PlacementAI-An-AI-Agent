@@ -8,6 +8,10 @@ class ProfileLink(BaseModel):
     url: AnyHttpUrl
 
 
+class ProfileLinksUpdate(BaseModel):
+    profile_links: list[ProfileLink] = Field(max_length=30)
+
+
 class ProfileUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     preferred_location: str = Field(default="India", min_length=1, max_length=160)

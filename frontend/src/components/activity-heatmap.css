@@ -1,0 +1,25 @@
+.attendance-card{padding:clamp(16px,3vw,26px);margin-bottom:20px;overflow:hidden}
+.attendance-header,.attendance-week-title,.attendance-legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.attendance-kicker{display:flex;align-items:center;gap:7px;color:#a69cff;font-size:10px;font-weight:700;letter-spacing:.15em}
+.attendance-header h2{font-size:21px;font-weight:650;margin-top:5px}
+.attendance-description,.attendance-legend,.attendance-selection{font-size:12px;color:#929db2}
+.attendance-description{margin:3px 0 10px}
+.attendance-streak{display:flex;align-items:center;gap:6px;border:1px solid #8d72ed55;border-radius:20px;padding:7px 12px;color:#c5b9ff;background:#7760ce20;font-size:12px;font-weight:600}
+.attendance-scroll{overflow-x:auto;padding:12px 3px 9px;scrollbar-width:thin}
+.attendance-calendar{display:grid;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;grid-auto-flow:column;gap:4px;width:max-content}
+.attendance-cell{width:13px;height:13px;border-radius:3px;display:block;border:1px solid #ffffff0d;padding:0}
+.attendance-cell.present,.attendance-day.present{background:linear-gradient(140deg,#b3a0ff,#6954e8 55%,#408abf);border-color:#a99cff;box-shadow:inset 0 1px 1px #ffffff55,0 0 8px #8166f348;color:#fff}
+.attendance-cell.absent,.attendance-day.absent{background:#273043;border-color:#343f55;color:#aeb8cd}
+.attendance-cell.untracked,.attendance-day.untracked{background:transparent;border:1px dashed #485166;color:#929db2}
+.attendance-cell.selected,.attendance-cell:focus-visible{outline:2px solid #c4b8ff;outline-offset:1px}
+.attendance-legend{margin-top:3px}.attendance-legend>div,.attendance-legend>div>span{display:flex;align-items:center;gap:6px}.attendance-legend>div{gap:12px;flex-wrap:wrap}
+.attendance-selection{margin-top:8px}.attendance-week{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.attendance-week-title h3{font-size:14px;font-weight:650}.attendance-week-title span{font-size:12px;color:#929db2}
+.attendance-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
+.attendance-day{border:1px solid;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-width:0}
+.attendance-day span,.attendance-day small{font-size:10px}.attendance-day strong{font-size:17px;line-height:1.2}
+.attendance-error{font-size:13px;color:#d88787;padding:10px 0}.attendance-error button{display:inline-flex;align-items:center;gap:5px;text-decoration:underline}
+[data-theme="light"] .attendance-cell.absent,[data-theme="light"] .attendance-day.absent{background:#e2e6f0;color:#47536a;border-color:#cdd4e3}
+[data-theme="light"] .attendance-cell.untracked,[data-theme="light"] .attendance-day.untracked{border-color:#aeb7cc;color:#59647b}
+[data-theme="light"] .attendance-kicker,[data-theme="light"] .attendance-streak{color:#5943ad}
+@media(max-width:540px){.attendance-week-grid{gap:4px}.attendance-day{border-radius:7px}.attendance-day small{font-size:8px}.attendance-day strong{font-size:14px}}

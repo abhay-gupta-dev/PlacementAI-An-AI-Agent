@@ -1,7 +1,9 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
@@ -9,9 +11,75 @@ from app.models.interview import InterviewSession
 from app.models.job import SavedJob
 from app.models.practice import PracticeActivity
 from app.models.user import User
+from app.models.visit import DailyVisit
 from app.routers.auth import get_current_user
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+
+
+class VisitRequest(BaseModel):
+    timezone_offset_minutes: int = Field(ge=-840, le=840)
+
+
+def local_today(offset: int):
+    return (datetime.now(timezone.utc) - timedelta(minutes=offset)).date()
+
+
+@router.post("/visit")
+def record_visit(payload: VisitRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    today = local_today(payload.timezone_offset_minutes)
+    exists = db.scalar(select(DailyVisit.id).where(DailyVisit.user_id == user.id, DailyVisit.visit_date == today))
+    if not exists:
+        db.add(DailyVisit(user_id=user.id, visit_date=today))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()  # Another tab may have recorded the same day.
+    return {"date": today.isoformat()}
+
+
+@router.get("/attendance")
+def attendance(timezone_offset_minutes: int = Query(ge=-840, le=840), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    today = local_today(timezone_offset_minutes)
+    start = today - timedelta(days=364)
+    first = db.scalar(select(func.min(DailyVisit.visit_date)).where(DailyVisit.user_id == user.id))
+    visits = set(db.scalars(select(DailyVisit.visit_date).where(
+        DailyVisit.user_id == user.id, DailyVisit.visit_date >= start, DailyVisit.visit_date <= today)).all())
+    days = []
+    for i in range(365):
+        day = start + timedelta(days=i)
+        state = "present" if day in visits else "untracked" if first is None or day < first else "absent"
+        days.append({"date": day.isoformat(), "state": state})
+    streak = 0
+    cursor = today if today in visits else today - timedelta(days=1)
+    while cursor in visits:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return {"today": today.isoformat(), "tracking_since": first.isoformat() if first else None,
+            "days": days, "last_seven": days[-7:], "current_streak": streak, "year_days": len(visits)}
+
+
+@router.get("/attendance/calendar")
+def attendance_calendar(timezone_offset_minutes: int = Query(ge=-840, le=840), year: int | None = Query(default=None, ge=2000, le=2100),
+                        user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    today = local_today(timezone_offset_minutes)
+    year = year or today.year
+    if year > today.year:
+        raise HTTPException(status_code=422, detail="Choose the current year or an earlier year.")
+    first = db.scalar(select(func.min(DailyVisit.visit_date)).where(DailyVisit.user_id == user.id))
+    start, end = date(year, 1, 1), date(year + 1, 1, 1)
+    visits = set(db.scalars(select(DailyVisit.visit_date).where(
+        DailyVisit.user_id == user.id, DailyVisit.visit_date >= start, DailyVisit.visit_date < end)).all())
+    days = []
+    cursor = start
+    while cursor < end:
+        state = ("future" if cursor > today else "present" if cursor in visits else
+                 "untracked" if first is None or cursor < first else "absent")
+        days.append({"date": cursor.isoformat(), "state": state})
+        cursor += timedelta(days=1)
+    earliest = min(first.year if first else today.year, today.year - 1)
+    return {"year": year, "years": list(range(today.year, max(2000, earliest) - 1, -1)),
+            "days": days, "year_days": len(visits), "today": today.isoformat()}
 
 
 @router.get("/summary")

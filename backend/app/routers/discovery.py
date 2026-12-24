@@ -5,7 +5,7 @@ import time
 import httpx
 from fastapi import APIRouter, Query
 
-from app.services.jobs.aggregator import search_jobs, filter_jobs, deduplicate
+from app.services.jobs.aggregator import search_jobs, filter_jobs, deduplicate, diversify
 from app.services.jobs.base import job_record
 
 router = APIRouter(prefix="/discovery", tags=["job discovery"])
@@ -39,11 +39,15 @@ async def remote_ok():
 
 @router.get("/jobs")
 async def discover_jobs(q: str = Query(default="software", max_length=100),
-                        location: str = Query(default="", max_length=100), early_career: bool = False):
-    public, extra = await asyncio.gather(search_jobs(q, location, experience="entry" if early_career else "", page_size=100),
+                        location: str = Query(default="", max_length=100), early_career: bool = False,
+                        page: int = Query(default=1, ge=1, le=10000),
+                        page_size: int = Query(default=24, ge=1, le=100)):
+    public, extra = await asyncio.gather(search_jobs(q, location, experience="entry" if early_career else "", page_size=100000),
                                          remote_ok())
     extra_rows, note = extra
     extra_rows = filter_jobs(extra_rows, q, location, experience="entry" if early_career else "")
-    rows = deduplicate([*public["results"], *extra_rows])
-    return {"results": rows[:60], "sources": [*public["sources"], "Remote OK"],
+    rows = diversify(deduplicate([*public["results"], *extra_rows]))
+    offset = (page - 1) * page_size
+    return {"results": rows[offset:offset + page_size], "total": len(rows), "page": page,
+            "has_more": offset + page_size < len(rows), "sources": [*public["sources"], "Remote OK"],
             "notes": [*public["notes"], *([note] if note else [])]}

@@ -1,0 +1,32 @@
+/* Keep the workspace calm and readable across screen sizes. */
+[data-theme="dark"] .workspace-main{background:#0d1118}
+[data-theme="dark"] .workspace-sidebar{background:#111720;box-shadow:none}
+[data-theme="dark"] .card{background:#151c26;border-color:#2a3442;box-shadow:0 2px 8px #0002}
+[data-theme="dark"] .card:hover{border-color:#39465a}
+[data-theme="dark"] .sidebar-link:hover,[data-theme="dark"] .sidebar-active{background:#253143;color:#f0f4fa}
+.sidebar-link{font-size:13px}
+.workspace-main .card{border-radius:12px}
+.workspace-main h1,.workspace-main h2,.workspace-main h3{letter-spacing:-.025em}
+.attendance-controls,.calendar-year,.calendar-year-heading,.calendar-month-heading{display:flex;align-items:center;gap:10px}
+.attendance-controls{flex-wrap:wrap}
+.calendar-year{font-size:12px;color:inherit}
+.calendar-year select{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;padding:7px 10px}
+.calendar-year-heading,.calendar-month-heading{justify-content:space-between}
+.calendar-year-heading{margin:20px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.calendar-year-heading h3{font-size:18px;font-weight:650}
+.calendar-year-heading span,.calendar-month-heading span{font-size:11px;color:#8c99ad}
+.calendar-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}
+.calendar-month{border:1px solid var(--line);border-radius:10px;padding:12px;background:color-mix(in srgb,var(--panel) 88%,#6483a5 12%)}
+.calendar-month-heading{margin-bottom:10px}
+.calendar-month-heading h3{font-size:13px;font-weight:650}
+.calendar-month-grid{display:grid;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;grid-auto-flow:column;gap:4px;width:max-content}
+.attendance-cell.future{background:transparent;border:1px solid var(--line);opacity:.45;cursor:default}
+.attendance-legend{margin-top:14px}
+.attendance-cell.present,.attendance-day.present{background:linear-gradient(140deg,#75c6aa,#24966e);border-color:#65bc9b;box-shadow:inset 0 1px 1px #ffffff35;color:#fff}
+.attendance-cell.selected,.attendance-cell:focus-visible{outline:2px solid #68bda0;outline-offset:1px}
+.attendance-streak{background:#28896918;border-color:#399a7455;color:#77c9a6}
+.attendance-day{border-radius:8px}
+[data-theme="light"] .attendance-streak{color:#237651}
+@media(max-width:540px){.calendar-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.calendar-month{padding:9px}.calendar-month-heading{flex-wrap:wrap;gap:2px}.calendar-month-grid{grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px}.calendar-month-grid .attendance-cell{width:11px;height:11px}}
+@media(max-width:360px){.calendar-months{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -45,6 +45,7 @@ def capabilities():
             "remote_jobs": any((settings.remotive_enabled, settings.jobicy_enabled, settings.arbeitnow_enabled)),
             "job_providers": [name for name, enabled in (
                 ("Remotive", settings.remotive_enabled), ("Jobicy", settings.jobicy_enabled),
-                ("Arbeitnow", settings.arbeitnow_enabled)) if enabled],
+                ("Arbeitnow", settings.arbeitnow_enabled), ("Greenhouse", settings.greenhouse_enabled),
+                ("Lever", settings.lever_enabled)) if enabled],
             "resume_upload": True, "mock_interviews": True, "code_runner": bool(settings.judge0_base_url),
             "coding_languages": list(settings.judge0_language_ids)}

@@ -6,6 +6,7 @@ import PracticePage from './pages/PracticePage.jsx'
 import InterviewPage from './pages/InterviewPage.jsx'
 import JobsPage from './pages/JobsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import ProfilesPage from './pages/ProfilesPage.jsx'
 import ProgressPage from './pages/ProgressPage.jsx'
 import ResumePage from './pages/ResumePage.jsx'
 import RoadmapPage from './pages/RoadmapPage.jsx'
@@ -47,6 +48,7 @@ export default function App() {
       <Route path="roadmap" element={<RoadmapPage />} />
       <Route path="progress" element={<ProgressPage />} />
       <Route path="profile" element={<ProfilePage />} />
+      <Route path="profiles" element={<ProfilesPage />} />
       <Route path="settings" element={<SettingsPage />} />
       <Route path="assistant" element={<AssistantPage />} />
     </Route>
