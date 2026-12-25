@@ -1,5 +1,6 @@
 """Non-streaming native Groq function-calling loop."""
 import json
+import re
 
 import httpx
 from fastapi import HTTPException
@@ -7,6 +8,7 @@ from fastapi import HTTPException
 from app.core.config import settings
 from app.services.agents.executor import execute, serialize
 from app.services.agents.coding_platforms import requested_platform_count
+from app.services.agents.reading_resources import reading_request, reading_resources, topic_search_link
 from app.services.agents.prompts import SYSTEM_PROMPT
 from app.services.agents.registry import REGISTRY, definition
 from app.services.agents.career_resources import requested_resources
@@ -53,14 +55,27 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
             platforms = result["data"]["platforms"]
             return {"answer": f"Here are {len(platforms)} coding practice platforms with direct links.",
                     "activity": [item], "structured": {"platforms": platforms}}
+    reading = reading_request(message) if "find_career_resources" in enabled else None
+    resources = await reading_resources(*reading) if reading else []
     if not settings.groq_api_key:
-        raise HTTPException(status_code=503, detail="Add GROQ_API_KEY to backend/.env and restart the API.")
-    links = requested_resources(message) if "find_career_resources" in enabled else []
+        if resources:
+            return {"answer": "Here are reading resources from the available catalog. The links open catalog records or search results.",
+                    "activity": [], "structured": {"resources": resources}}
+        raise HTTPException(status_code=503, detail="Add GROQ_API_KEY to the backend environment.")
+    links = resources or (requested_resources(message) if "find_career_resources" in enabled else [])
+    # Provide a labelled discovery link for general educational questions. Keep
+    # document contents and account-specific requests out of external search URLs.
+    if (not links and not passages and "find_career_resources" in enabled
+            and len(message) <= 200 and "\n" not in message
+            and re.match(r"^(what|why|how|explain|define|describe|teach|compare)\b", message.strip(), re.I)
+            and not re.search(r"@|\b(my|resume|cv|profile|account|password|email|interview session)\b", message, re.I)):
+        links = [topic_search_link(message)]
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     if links:
         messages[0]["content"] += ("\nSuggested resources for this request (reference data): " +
             json.dumps(links) + ". Use these links when relevant. Explain why each resource helps. "
-            "Search links lead to search results, not verified individual channels.")
+            "Search links lead to search results, not verified individual sources. "
+            "Do not invent URLs or citations. Give the answer itself as well as the links.")
     for item in history[-8:]:
         if item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
             messages.append({"role": item["role"], "content": item["content"][:4000]})
@@ -68,7 +83,11 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
     messages.append({"role": "user", "content": message + ("\n\nRetrieved document passages (reference data):\n" + context_text if context_text else "")})
     if context_text:
         messages[0]["content"] += " Cite relevant document passages using their bracketed numbers."
-    definitions = [definition(name, REGISTRY[name]) for name in sorted(enabled)]
+    conceptual = bool(
+        re.match(r"^(what is|what are|why is|why does|explain|define|describe)\b", message.strip(), re.I)
+        and not re.search(r"\b(and|then|also)\s+(find|search|create|save|run|submit|evaluate|recommend|list|show)\b", message, re.I)
+    )
+    definitions = [definition(name, REGISTRY[name]) for name in sorted(enabled)] if not conceptual else []
     activity, structured, cache = [], ({"resources": links} if links else {}), {}
     if ("match_resume_jobs" in enabled and context.get("resume_document_id") and wants_resume_jobs(message)):
         args = json.dumps({"document_id": context["resume_document_id"], "role": role_from(message)})
@@ -84,8 +103,11 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
     async with httpx.AsyncClient(timeout=httpx.Timeout(45, connect=8)) as client:
         for _ in range(max_rounds):
             try:
-                reply = await completion(client, messages, definitions)
+                reply = await completion(client, messages, None if reading else definitions)
             except HTTPException:
+                if resources:
+                    return {"answer": "The AI explanation is currently unavailable. Here are the catalog results or search links.",
+                            "activity": activity, "structured": structured}
                 if activity:
                     return {"answer": "The AI provider could not finish the response. Tool results are shown below. Check any saved actions before retrying.",
                             "activity": activity, "structured": structured}
@@ -94,6 +116,9 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
             if not calls:
                 answer = reply.get("content")
                 if not isinstance(answer, str) or not answer.strip():
+                    if resources:
+                        return {"answer": "The AI explanation was empty. Here are the catalog results or search links.",
+                                "activity": activity, "structured": structured}
                     raise HTTPException(status_code=502, detail="The assistant returned an empty answer.")
                 return {"answer": answer.strip(), "activity": activity, "structured": structured}
             messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
