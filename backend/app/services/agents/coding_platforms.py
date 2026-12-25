@@ -1,4 +1,6 @@
 """Curated links to official coding practice pages."""
+import re
+
 from app.services.agents.tool_schemas import Platforms
 
 PLATFORMS = [
@@ -27,3 +29,20 @@ async def coding_platforms(args: Platforms, context: dict) -> dict:
     return {"platforms": [{"name": name, "url": url, "description": description}
                           for name, url, description, _ in rows[:args.limit]],
             "source": "Curated official practice links"}
+
+
+def requested_platform_count(message: str) -> int | None:
+    """Recognize simple requests for coding practice platform links."""
+    text = " ".join(message.lower().strip().split()).rstrip(".!?")
+    match = re.fullmatch(
+        r"(?:please )?(?:give|show|list|recommend|suggest)(?: me)? "
+        r"(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) )?"
+        r"(?:(?:websites?|sites?|platforms?)(?: (?:for|of|to use for) (?:coding|programming)(?: practice)?(?: platforms?)?)?"
+        r"|(?:coding|programming)(?: practice)? (?:websites?|sites?|platforms?))",
+        text,
+    )
+    if not match or not re.search(r"\b(?:coding|programming)\b", text):
+        return None
+    words = dict(zip("one two three four five six seven eight nine ten eleven twelve".split(), range(1, 13)))
+    count = match.group(1) or "10"
+    return max(1, min(12, words[count] if count in words else int(count)))

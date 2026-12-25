@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from app.core.config import settings
 from app.services.agents.executor import execute, serialize
+from app.services.agents.coding_platforms import requested_platform_count
 from app.services.agents.prompts import SYSTEM_PROMPT
 from app.services.agents.registry import REGISTRY, definition
 from app.services.agents.career_resources import requested_resources
@@ -41,12 +42,19 @@ async def completion(client, messages, tools=None, choice="auto"):
 
 
 async def run_agent(message, history, passages, enabled_tools, context, confirmed=False):
-    if not settings.groq_api_key:
-        raise HTTPException(status_code=503, detail="Add GROQ_API_KEY to backend/.env and restart the API.")
     enabled = {name for name, tool in REGISTRY.items() if tool.enabled} if enabled_tools is None else {
         name for name in enabled_tools if name in REGISTRY and REGISTRY[name].enabled}
     if not settings.agent_enabled:
         enabled = set()
+    count = requested_platform_count(message)
+    if count is not None and "list_coding_platforms" in enabled:
+        result, item = await execute("list_coding_platforms", json.dumps({"limit": count}), enabled, context, confirmed)
+        if result.get("success"):
+            platforms = result["data"]["platforms"]
+            return {"answer": f"Here are {len(platforms)} coding practice platforms with direct links.",
+                    "activity": [item], "structured": {"platforms": platforms}}
+    if not settings.groq_api_key:
+        raise HTTPException(status_code=503, detail="Add GROQ_API_KEY to backend/.env and restart the API.")
     links = requested_resources(message) if "find_career_resources" in enabled else []
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     if links:
