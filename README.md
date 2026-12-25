@@ -14,6 +14,10 @@ Company feeds use the [Greenhouse Job Board API](https://docs.greenhouse.io/job-
 
 PlacementAI is an independent placement preparation workspace for engineering students and early-career candidates. It brings coding practice, spoken mock interviews, resume feedback, personalized engineering job search, learning roadmaps, and progress tracking into one account. It is not tied to a college.
 
+## 🚀 Live Demo
+
+[Open PlacementAI – An AI Agent](https://placement-ai-agent-sfsd.vercel.app)
+
 The graduation-cap image supplied for this project is the browser favicon and app logo.
 
 ## What's included
