@@ -4,10 +4,54 @@ import { Check, FileUp, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react
 import api from '../services/api.js'
 import { ErrorNotice, PageHeading } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import ResumeJobMatchButton from '../components/ResumeJobMatchButton.jsx'
 
-export default function ResumePage(){
- const{user}=useAuth();const [file,setFile]=useState(null);const [role,setRole]=useState(user?.target_role||'Software Engineer');const [description,setDescription]=useState('');const [result,setResult]=useState(null);const [error,setError]=useState('');const [busy,setBusy]=useState(false)
- async function submit(e){e.preventDefault();if(!file)return;setBusy(true);setError('');setResult(null);const body=new FormData();body.append('file',file);body.append('target_role',role);body.append('job_description',description);try{const{data}=await api.post('/resume/analyze',body,{headers:{'Content-Type':'multipart/form-data'}});setResult(data)}catch(err){setError(err.response?.data?.detail||'Resume analysis failed. Check the API and AI provider configuration.')}finally{setBusy(false)}}
- return <div className="animate-in"><PageHeading eyebrow="RESUME STUDIO" title="Make your resume role-ready" description="Get specific, evidence-based feedback against the engineering role you want."/><Link className="secondary-button mb-5" to="/resume/ats">Open ATS-style checker</Link><ErrorNotice error={error}/><div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]"><form onSubmit={submit} className="card h-fit space-y-4 p-5 sm:p-6"><label className="field-label">Target role<input className="field-input mt-1" maxLength={160} value={role} onChange={e=>setRole(e.target.value)}/></label><label className="field-label">Job description <span className="font-normal text-zinc-600">(optional)</span><textarea className="field-input mt-1 min-h-32 resize-y" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Paste the job description to check alignment…"/></label><label className="upload-zone"><FileUp size={20} className="text-lime-300"/><span className="mt-2 text-xs font-medium text-zinc-300">{file?file.name:'Choose your resume PDF'}</span><span className="mt-1 text-[10px] text-zinc-600">Text-based PDF · up to 5 MB · not stored</span><input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button disabled={!file||busy} className="primary-button w-full justify-center">{busy?<LoaderCircle size={15} className="animate-spin"/>:<Sparkles size={15}/>} {busy?'Reviewing resume…':'Analyze resume'}</button><div className="flex gap-2 rounded-lg border border-line bg-black/20 p-3 text-[10px] leading-relaxed text-zinc-600"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-zinc-500"/><span>Your PDF text is sent to the Groq provider configured by the operator and is not retained by this endpoint. Do not upload sensitive information you do not want processed.</span></div></form><section className="card min-h-[300px] p-5 sm:p-6">{!result?<div className="grid h-full min-h-[260px] place-items-center text-center"><div><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-lime-300/15 bg-lime-300/[.07] text-lime-300"><Sparkles size={22}/></div><h2 className="mt-4 text-sm font-semibold">Your review will appear here</h2><p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-zinc-500">Upload a PDF and submit it for review. AI feedback requires a configured Groq API key.</p></div></div>:<><div className="flex items-center justify-between border-b border-line pb-4"><div><p className="text-[10px] font-semibold tracking-[.15em] text-lime-300">RESUME REVIEW</p><h2 className="mt-1 text-base font-semibold">{result.target_role}</h2></div><div className="text-right"><p className="text-2xl font-semibold">{result.score}<span className="text-sm text-zinc-600">/100</span></p><p className="text-[9px] text-zinc-600">AI estimate · not an ATS guarantee</p></div></div><p className="mt-4 text-xs leading-relaxed text-zinc-400">{result.summary}</p>{[['Strengths',result.strengths],['Improvements',result.improvements?.map(x=>`${x.issue}: ${x.suggested_action}`)],['Missing keywords',result.missing_keywords],['Evidence gaps',result.evidence_gaps]].map(([title,items])=>items?.length>0&&<div key={title} className="mt-5"><h3 className="text-xs font-semibold text-zinc-300">{title}</h3><ul className="mt-2 space-y-2">{items.map((item,i)=><li key={i} className="flex gap-2 text-xs leading-relaxed text-zinc-500"><Check size={13} className="mt-0.5 shrink-0 text-lime-300"/>{typeof item==='string'?item:JSON.stringify(item)}</li>)}</ul></div>)}{result.bullet_rewrites?.length>0&&<div className="mt-5"><h3 className="text-xs font-semibold text-zinc-300">Suggested bullet rewrites</h3>{result.bullet_rewrites.map((item,i)=><div key={i} className="mt-3 rounded-lg bg-black/20 p-3"><p className="text-[10px] text-zinc-600">Original: {item.original}</p><p className="mt-2 text-xs leading-relaxed text-zinc-300">{item.rewrite}</p><p className="mt-1 text-[10px] text-zinc-600">{item.note}</p></div>)}</div>}<p className="mt-6 border-t border-line pt-3 text-[10px] text-zinc-700">{result.retention}</p></>}</section></div></div>
+export default function ResumePage() {
+  const { user } = useAuth()
+  const [file, setFile] = useState(null)
+  const [role, setRole] = useState(user?.target_role || 'Software Engineer')
+  const [description, setDescription] = useState('')
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event) {
+    event.preventDefault()
+    if (!file) return
+    setBusy(true); setError(''); setResult(null)
+    const body = new FormData()
+    body.append('file', file); body.append('target_role', role); body.append('job_description', description)
+    try { setResult((await api.post('/resume/analyze', body)).data) }
+    catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Resume analysis failed. Check the API configuration.') }
+    finally { setBusy(false) }
+  }
+  return <div className="animate-in">
+    <PageHeading eyebrow="RESUME STUDIO" title="Make your resume role-ready" description="Get feedback and find job listings aligned with your experience." />
+    <Link className="secondary-button mb-5" to="/resume/ats">Open ATS-style checker</Link>
+    <ErrorNotice error={error}/>
+    <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+      <form onSubmit={submit} className="card h-fit space-y-4 p-5 sm:p-6">
+        <label className="field-label">Target role<input className="field-input mt-1" maxLength={160} value={role} onChange={e => setRole(e.target.value)}/></label>
+        <label className="field-label">Job description (optional)<textarea className="field-input mt-1 min-h-32 resize-y" maxLength={12000} value={description} onChange={e => setDescription(e.target.value)} placeholder="Paste the job description to check alignment…"/></label>
+        <label className="upload-zone"><FileUp size={20} className="text-lime-300"/><span className="mt-2 text-xs font-medium">{file ? file.name : 'Choose your resume PDF'}</span>
+          <span className="mt-1 text-[10px] text-zinc-500">Text-based PDF · up to 5 MB</span>
+          <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={e => setFile(e.target.files?.[0] || null)}/>
+        </label>
+        <button disabled={!file || busy} className="primary-button w-full justify-center">{busy ? <LoaderCircle size={15} className="animate-spin"/> : <Sparkles size={15}/>} {busy ? 'Reviewing resume…' : 'Analyze resume'}</button>
+        <ResumeJobMatchButton file={file} role={role}/>
+        <p className="flex gap-2 text-xs text-zinc-500"><ShieldCheck size={15} className="shrink-0"/> Analysis sends text to the configured Groq provider. Job matching separately saves extracted text in your assistant library when you choose it.</p>
+      </form>
+      <section className="card min-h-[300px] p-5 sm:p-6">
+        {!result ? <div className="grid min-h-[260px] place-items-center text-center text-sm text-zinc-500">Your resume review will appear here.</div> : <>
+          <div className="flex items-center justify-between border-b border-line pb-4"><h2 className="font-semibold">{result.target_role}</h2><strong className="text-xl">{result.score}/100</strong></div>
+          <p className="mt-3 text-sm text-zinc-400">{result.summary}</p>
+          {[['Strengths', result.strengths], ['Improvements', result.improvements?.map(x => x.issue + ': ' + x.suggested_action)], ['Missing keywords', result.missing_keywords], ['Evidence gaps', result.evidence_gaps]].map(([title, items]) =>
+            items?.length > 0 && <div key={title} className="mt-5"><h3 className="font-semibold">{title}</h3><ul className="mt-2 space-y-2">{items.map((item, i) =>
+              <li key={i} className="flex gap-2 text-sm text-zinc-500"><Check size={15} className="shrink-0"/>{typeof item === 'string' ? item : JSON.stringify(item)}</li>)}</ul></div>)}
+          {result.bullet_rewrites?.length > 0 && <div className="mt-5"><h3 className="font-semibold">Suggested bullet rewrites</h3>{result.bullet_rewrites.map((item, i) =>
+            <div key={i} className="mt-3 rounded-lg border border-line p-3 text-sm"><p>Original: {item.original}</p><p className="mt-2">{item.rewrite}</p><p className="mt-2 text-zinc-500">{item.note}</p></div>)}</div>}
+          <p className="mt-5 text-xs text-zinc-500">{result.retention}</p>
+        </>}
+      </section>
+    </div>
+  </div>
 }
-

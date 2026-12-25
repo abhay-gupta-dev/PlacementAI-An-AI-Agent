@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FileUp, LoaderCircle } from 'lucide-react'
 import api from '../services/api.js'
 import { ErrorNotice, PageHeading } from '../components/Ui.jsx'
+import ResumeJobMatchButton from '../components/ResumeJobMatchButton.jsx'
 
 export default function AtsCheckerPage() {
   const [file, setFile] = useState(null)
@@ -39,6 +40,7 @@ export default function AtsCheckerPage() {
           <textarea className="field-input mt-1 min-h-36" maxLength={12000} value={description} onChange={e => setDescription(e.target.value)} placeholder="Paste the role description to compare skills." />
         </label>
         <button className="primary-button" disabled={!file || busy}>{busy && <LoaderCircle size={16} className="animate-spin" />} Check resume</button>
+        <ResumeJobMatchButton file={file} />
         <p className="text-xs text-zinc-500">This check uses text rules locally on the backend. It does not send the resume to an AI provider.</p>
       </form>
       <section className="card p-5" aria-live="polite">

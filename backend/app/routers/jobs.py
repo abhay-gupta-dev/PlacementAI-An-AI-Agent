@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -46,14 +47,16 @@ def _match_score(job: dict, user: User) -> int:
 
 
 @router.get("/search")
-async def search_jobs(q: str = Query(default="software engineer", min_length=2, max_length=100),
+async def search_jobs(q: str = Query(default="software engineer", max_length=100),
                       location: str = Query(default="", max_length=100),
                       country: str = Query(default=settings.job_default_country, pattern="^[a-z]{2}$"),
                       page: int = Query(default=1, ge=1, le=100),
                       remote: bool = False, internship: bool = False,
+                      job_type: Literal["", "full_time", "part_time", "internship", "contract"] = "",
+                      work_mode: Literal["", "remote", "hybrid", "onsite"] = "",
                       experience: str = Query(default="", max_length=30),
                       user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    result = await search_public_jobs(q, location, remote, internship, experience, page)
+    result = await search_public_jobs(q, location, remote, internship, experience, page, job_type=job_type, work_mode=work_mode)
     result = {**result, "results": [dict(job) for job in result["results"]]}
     saved_urls = set(db.scalars(select(SavedJob.job_url).where(SavedJob.user_id == user.id)).all())
     for job in result["results"]:

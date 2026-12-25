@@ -8,6 +8,8 @@ from app.core.config import settings
 from app.services.agents.executor import execute, serialize
 from app.services.agents.prompts import SYSTEM_PROMPT
 from app.services.agents.registry import REGISTRY, definition
+from app.services.agents.career_resources import requested_resources
+from app.services.jobs.resume_matching import role_from, wants_resume_jobs
 
 
 async def completion(client, messages, tools=None, choice="auto"):
@@ -24,6 +26,12 @@ async def completion(client, messages, tools=None, choice="auto"):
         return message
     except httpx.HTTPStatusError as exc:
         code = exc.response.status_code
+        if code == 400 and tools:
+            # Some providers reject a tool-call generation. Retry once as a text response.
+            fallback = [*messages, {"role": "system", "content":
+                "Tool calling is unavailable for this response. Answer from the supplied context. "
+                "Do not claim live results or saved actions."}]
+            return await completion(client, fallback)
         detail = ("Groq rejected the configured API key." if code in (401, 403) else
                   "Groq request limit reached. Try again later." if code == 429 else
                   "Groq could not complete the request. Check the configured model or try again.")
@@ -39,7 +47,12 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
         name for name in enabled_tools if name in REGISTRY and REGISTRY[name].enabled}
     if not settings.agent_enabled:
         enabled = set()
+    links = requested_resources(message) if "find_career_resources" in enabled else []
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if links:
+        messages[0]["content"] += ("\nSuggested resources for this request (reference data): " +
+            json.dumps(links) + ". Use these links when relevant. Explain why each resource helps. "
+            "Search links lead to search results, not verified individual channels.")
     for item in history[-8:]:
         if item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
             messages.append({"role": item["role"], "content": item["content"][:4000]})
@@ -48,7 +61,16 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
     if context_text:
         messages[0]["content"] += " Cite relevant document passages using their bracketed numbers."
     definitions = [definition(name, REGISTRY[name]) for name in sorted(enabled)]
-    activity, structured, cache = [], {}, {}
+    activity, structured, cache = [], ({"resources": links} if links else {}), {}
+    if ("match_resume_jobs" in enabled and context.get("resume_document_id") and wants_resume_jobs(message)):
+        args = json.dumps({"document_id": context["resume_document_id"], "role": role_from(message)})
+        matched, item = await execute("match_resume_jobs", args, enabled, context, confirmed)
+        activity.append(item)
+        cache[("match_resume_jobs", args)] = matched
+        if matched.get("success"):
+            structured.update(matched["data"])
+            messages[0]["content"] += ("\nResume-matched job search results: " + json.dumps(matched["data"]) +
+                ". Explain the matches and any location mismatches. Use only these listings for claims of current openings.")
     max_rounds = max(1, min(settings.agent_max_iterations, 12))
     max_calls = max(1, min(settings.agent_max_tools_per_request, 30))
     async with httpx.AsyncClient(timeout=httpx.Timeout(45, connect=8)) as client:
@@ -83,6 +105,8 @@ async def run_agent(message, history, passages, enabled_tools, context, confirme
                         for field, value in result["data"].items():
                             if field in structured and isinstance(value, list) and isinstance(structured[field], list):
                                 structured[field].extend(value)
+                                if field == "resources":
+                                    structured[field] = list({item["url"]: item for item in structured[field]}.values())
                             else:
                                 structured[field] = value
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": serialize(result)})

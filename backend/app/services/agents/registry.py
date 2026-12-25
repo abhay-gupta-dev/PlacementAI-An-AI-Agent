@@ -15,8 +15,10 @@ class Tool:
 
 REGISTRY = {
     "search_jobs": Tool("Search configured job feeds for real jobs and internships.", s.Jobs, p.jobs),
+    "match_resume_jobs": Tool("Find and rank real job listings against the user's uploaded resume. Use when the user wants suitable jobs based on a resume.", s.ResumeJobs, p.resume_jobs),
     "get_coding_question": Tool("Find original placement coding questions and public examples.", s.Coding, p.coding),
     "list_coding_platforms": Tool("List coding practice platforms with direct official links, filtered by purpose or name. Use for requests for coding websites or platform recommendations.", s.Platforms, p.coding_platforms),
+    "find_career_resources": Tool("Find placement, job, learning websites and YouTube channels with clickable links. Use for resource recommendations.", s.Resources, p.career_resources),
     "run_code": Tool("Run user-provided code on the configured Judge0 service with custom input.", s.RunCode, p.run_code),
     "submit_code": Tool("Evaluate and save a coding submission on the configured runner.", s.SubmitCode, p.submit_code, writes=True),
     "get_aptitude_question": Tool("Find aptitude questions without revealing answers.", s.Aptitude, p.aptitude),

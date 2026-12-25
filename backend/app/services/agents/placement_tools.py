@@ -16,6 +16,7 @@ from app.models.submission import PracticeSubmission
 from app.models.workspace_media import AssistantDocument
 from app.services.agents import tool_schemas as s
 from app.services.agents.coding_platforms import coding_platforms
+from app.services.agents.career_resources import resource_links
 from app.services.jobs.aggregator import search_jobs
 from app.services.resume_ats import analyze_ats
 
@@ -32,6 +33,10 @@ def fail(code, message):
     return {"success": False, "error_code": code, "message": message}
 
 
+async def career_resources(args, context):
+    return {"resources": resource_links(args.query, args.kind, args.limit)}
+
+
 async def jobs(a, ctx):
     found = await search_jobs(a.keyword, a.location, a.remote, a.employment_type == "internship",
                               a.experience_level, page_size=a.limit)
@@ -40,6 +45,28 @@ async def jobs(a, ctx):
     return {"jobs": [{k: (str(row[k])[:600] if k == "description" else row[k])
                       for k in fields if row.get(k) is not None} for row in found["results"]],
             "notes": found["notes"], "sources": found["sources"]}
+
+
+async def resume_jobs(a, ctx):
+    from app.services.jobs.resume_matching import match_resume_jobs, role_from
+    document_id = a.document_id or ctx.get("resume_document_id")
+    query = select(AssistantDocument).where(AssistantDocument.user_id == ctx["user"].id)
+    if document_id:
+        query = query.where(AssistantDocument.id == document_id)
+    else:
+        query = query.where(AssistantDocument.name.ilike("%resume%") | AssistantDocument.name.ilike("%cv%")).order_by(AssistantDocument.created_at.desc())
+    doc = ctx["db"].scalar(query)
+    if not doc:
+        return fail("NOT_FOUND", "Attach your resume in the assistant to match jobs.")
+    resume_text = "\n".join(doc.chunks or [])
+    role = a.role or role_from(resume_text[:3000]) or ctx["user"].target_role
+    location = a.location or ctx["user"].preferred_location or ""
+    junior = ctx["user"].experience_level in ("student", "fresher", "internship")
+    rows, notes = await match_resume_jobs(resume_text, role, location, junior, a.limit)
+    fields = ("title", "company", "location", "job_url", "provider", "published_date", "matched_skills", "location_match")
+    return {"jobs": [{key: row[key] for key in fields if key in row} for row in rows],
+            "match_role": role, "preferred_location": location, "notes": notes,
+            "match_note": "Ranked by role and skills found in the resume. Check each listing for eligibility."}
 
 
 def coding_rows(a, limit):

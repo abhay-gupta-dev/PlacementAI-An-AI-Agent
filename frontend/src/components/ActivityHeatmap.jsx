@@ -8,21 +8,34 @@ import './activity-heatmap.css'
 const format = (date, options) => new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'))
 const labels = { present: 'Visited', absent: 'No visit', untracked: 'Before tracking', future: 'Upcoming' }
 
-function MonthGrid({ days, selected, onSelect }) {
-  const first = days[0].date
-  const offset = (new Date(first + 'T12:00:00Z').getUTCDay() + 6) % 7
-  const count = days.filter(day => day.state === 'present').length
-  return <section className="calendar-month">
-    <div className="calendar-month-heading"><h3>{format(first, { month: 'long' })}</h3><span>{count} visited</span></div>
-    <div className="calendar-month-grid">
-      {Array.from({ length: offset }, (_, i) => <span key={'empty-' + i} aria-hidden="true" />)}
-      {days.map(day => <button type="button" key={day.date} disabled={day.state === 'future'}
-        className={'attendance-cell ' + day.state + (selected === day.date ? ' selected' : '')}
-        title={format(day.date, { dateStyle: 'medium' }) + ' · ' + labels[day.state]}
-        aria-label={format(day.date, { dateStyle: 'medium' }) + ': ' + labels[day.state]}
-        onClick={() => onSelect(day.date)} />)}
+function YearGrid({ days, selected, onSelect }) {
+  if (!days.length) return null
+  const offset = (new Date(days[0].date + 'T12:00:00Z').getUTCDay() + 6) % 7
+  const months = days.map((day, index) => ({ ...day, index })).filter(day => day.date.endsWith('-01'))
+  const weeks = Math.ceil((offset + days.length) / 7)
+  const monthWeeks = new Set(months.slice(1).map(month => Math.floor((offset + month.index) / 7)))
+  const weeksData = Array.from({ length: weeks }, (_, week) =>
+    Array.from({ length: 7 }, (_, row) => days[week * 7 + row - offset] || null))
+  return <div className="heatmap-scroll" tabIndex={0} aria-label="Scrollable yearly visit calendar">
+    <div className="heatmap-content">
+      <div className="heatmap-months" style={{ width: 'calc(' + weeks + ' * (var(--heat-cell) + var(--heat-gap)) + 11 * var(--month-gap))' }}>
+        {months.map((month, index) => <span key={month.date} style={{ left: 'calc(' + Math.floor((offset + month.index) / 7) + ' * (var(--heat-cell) + var(--heat-gap)) + ' + index + ' * var(--month-gap))' }}>
+          {format(month.date, { month: 'short' })}</span>)}
+      </div>
+      <div className="heatmap-body">
+        <div className="heatmap-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+        <div className="heatmap-grid">
+          {weeksData.map((week, index) => <div className={'heatmap-week' + (monthWeeks.has(index) ? ' month-start' : '')} key={index}>
+          {week.map((day, row) => day ? <button type="button" key={day.date} disabled={day.state === 'future'}
+            className={'attendance-cell ' + day.state + (selected === day.date ? ' selected' : '')}
+            title={format(day.date, { dateStyle: 'medium' }) + ' · ' + labels[day.state]}
+            aria-label={format(day.date, { dateStyle: 'medium' }) + ': ' + labels[day.state]}
+            onClick={() => onSelect(day.date)} /> : <span key={'blank-' + row} aria-hidden="true" />)}
+          </div>)}
+        </div>
+      </div>
     </div>
-  </section>
+  </div>
 }
 
 export default function ActivityHeatmap() {
@@ -57,14 +70,12 @@ export default function ActivityHeatmap() {
     load()
     return () => { active = false }
   }, [user?.id, year, attempt])
-  const months = Array.from({ length: 12 }, () => [])
-  calendar?.days.forEach(day => months[Number(day.date.slice(5, 7)) - 1].push(day))
   const chosen = calendar?.days.find(day => day.date === selected)
   const weeklyCount = summary?.last_seven.filter(day => day.state === 'present').length || 0
   return <section className="card attendance-card" aria-label="Workspace visit activity">
     <div className="attendance-header"><div>
-      <p className="attendance-kicker"><CalendarDays size={15}/> WORKSPACE ACTIVITY</p>
-      <h2>Visit calendar</h2><p className="attendance-description">Daily workspace visits, organized by month.</p>
+      <h2><CalendarDays size={17}/> Attendance</h2>
+      <p className="attendance-description">Daily workspace visits</p>
     </div><div className="attendance-controls">
       {summary && <span className="attendance-streak"><Flame size={17}/> {summary.current_streak} day streak</span>}
       {calendar && <label className="calendar-year">Year
@@ -76,19 +87,12 @@ export default function ActivityHeatmap() {
     {error ? <div className="attendance-error" role="alert">{error} <button onClick={() => setAttempt(n => n + 1)}><RefreshCw size={14}/> Retry</button></div>
       : loading ? <p className="attendance-description" role="status">Loading visit history…</p> : calendar && <>
       <div className="calendar-year-heading"><h3>{calendar.year}</h3><span>{calendar.year_days} days visited</span></div>
-      <div className="calendar-months">
-        {months.map((days, index) => days.length > 0 && <MonthGrid key={index} days={days} selected={selected} onSelect={setSelected}/>)}
-      </div>
+      <YearGrid days={calendar.days} selected={selected} onSelect={setSelected}/>
       <div className="attendance-legend"><div>
         {Object.entries(labels).map(([state, label]) => <span key={state}><i className={'attendance-cell ' + state}/>{label}</span>)}
       </div></div>
       {chosen && <p className="attendance-selection" aria-live="polite">{format(chosen.date, { dateStyle: 'full' })} · {labels[chosen.state]}</p>}
-      <div className="attendance-week"><div className="attendance-week-title"><h3>Last 7 days</h3><span>{weeklyCount}/7 days visited</span></div>
-        <div className="attendance-week-grid">{summary.last_seven.map(day => <div key={day.date} className={'attendance-day ' + day.state}>
-          <span>{day.date === summary.today ? 'Today' : format(day.date, { weekday: 'short' })}</span>
-          <strong>{format(day.date, { day: 'numeric' })}</strong><small>{labels[day.state]}</small>
-        </div>)}</div>
-      </div>
+      <p className="heatmap-week-summary">Last 7 days · {weeklyCount}/7 days visited</p>
     </>}
   </section>
 }

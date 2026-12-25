@@ -30,6 +30,13 @@ class Jobs(Arguments):
     limit: int = Field(default=5, ge=1, le=20)
 
 
+class ResumeJobs(Arguments):
+    document_id: int | None = Field(default=None, ge=1)
+    role: str = Field(default="", max_length=100)
+    location: str = Field(default="", max_length=100)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
 class Coding(Arguments):
     topic: str = Field(default="", max_length=80)
     difficulty: Difficulty | None = None
@@ -40,6 +47,12 @@ class Platforms(Arguments):
     purpose: Literal["general", "interviews", "competitive", "languages", "algorithms"] = "general"
     limit: int = Field(default=10, ge=1, le=12)
     name: str = Field(default="", max_length=80)
+
+
+class Resources(Arguments):
+    query: str = Field(min_length=2, max_length=300)
+    kind: Literal["any", "website", "channel"] = "any"
+    limit: int = Field(default=6, ge=1, le=12)
 
 
 class RunCode(Arguments):

@@ -1,3 +1,5 @@
+import { buildGradedBank } from './gradedAptitudeBank.js'
+
 // Original, parameterized practice exercises. All numeric answers are calculated
 // from the same values used in each prompt.
 function numeric(id, category, topic, question, answer, explanation) {
@@ -50,7 +52,7 @@ const vocabulary = [
   ['vital', 'extremely important'], ['wary', 'cautious'], ['yield', 'produce a result'],
 ]
 
-export function buildAptitudeBank() {
+function buildLegacyBank() {
   const bank = []
   for (let n = 1; n <= 50; n++) {
     const base = 80 + 20 * n
@@ -96,7 +98,9 @@ export function buildAptitudeBank() {
       `Subtract the westward distance: ${n + 2} − 2 = ${n} km.`)
   }
   verbal.forEach(([topic, question, options, answer, explanation], index) => {
-    bank.push({ id: `verbal-${index}`, category: 'verbal', topic, question, options, answer, explanation })
+    const prompt = index === 0 ? 'Choose the sentence with correct agreement for the subject “list”.' :
+      index === 8 ? 'Choose the sentence with correct agreement for the subject “they”.' : question
+    bank.push({ id: `verbal-${index}`, category: 'verbal', topic, question: prompt, options, answer, explanation })
   })
   vocabulary.forEach(([word, meaning], index) => {
     const definitions = [meaning, ...[1, 7, 13].map(step => vocabulary[(index + step) % vocabulary.length][1])]
@@ -109,4 +113,19 @@ export function buildAptitudeBank() {
     })
   })
   return bank
+}
+
+export function buildAptitudeBank() {
+  const existing = buildLegacyBank().map(question => ({ ...question, level: 'Beginner' }))
+  const graded = buildGradedBank()
+  return ['quantitative', 'reasoning', 'verbal'].flatMap(category => {
+    const previous = existing.filter(question => question.category === category)
+    const remaining = 1000 - previous.length
+    const levels = ['Beginner', 'Intermediate', 'Advanced', 'Challenge']
+    return levels.flatMap((level, index) => [
+      ...(index === 0 ? previous : []),
+      ...graded.filter(question => question.category === category && question.level === level)
+        .slice(0, Math.floor(remaining / 4) + (index < remaining % 4 ? 1 : 0)),
+    ])
+  })
 }

@@ -1,10 +1,13 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { BarChart3, BookOpen, BriefcaseBusiness, Code2, FilePenLine, FileUser, LayoutDashboard, LogOut, Map, MessagesSquare, PanelLeftClose, PanelLeftOpen, Settings2, Sparkles, UserRound, Languages, Link2 } from 'lucide-react'
+import { BarChart3, BookOpen, BriefcaseBusiness, Code2, FilePenLine, FileUser, LayoutDashboard, LogOut, Map, MessagesSquare, PanelLeftClose, PanelLeftOpen, Settings2, UserRound, Languages, Link2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
+import PlacementLogo from './PlacementLogo.jsx'
+
+function AssistantLogo() { return <PlacementLogo className="sidebar-assistant-logo" /> }
 
 const items = [
   ['Overview', '/', LayoutDashboard],
-  ['Assistant', '/assistant', Sparkles],
+  ['Assistant', '/assistant', AssistantLogo],
   ['Notes', '/notes', BookOpen],
   ['Coding platforms', '/resources/practice', Code2],
   ['Coding workspace', '/practice', Code2],
@@ -29,18 +32,18 @@ export default function Sidebar({ mobileOpen, collapsed, onToggle, onNavigate, o
   const location = useLocation()
   return <>
     {mobileOpen && <button className="fixed inset-0 z-30 bg-black/60 lg:hidden" aria-label="Close sidebar" onClick={onToggle} />}
-    <aside className="workspace-sidebar fixed inset-y-0 left-0 z-40 flex flex-col overflow-y-auto border-r border-line"
+    <aside className="workspace-sidebar fixed inset-y-0 left-0 z-40 flex flex-col border-r border-line"
       data-collapsed={collapsed} data-mobile-open={mobileOpen}>
       <div className="sidebar-toolbar">
-        <button type="button" className="sidebar-toggle" onClick={onToggle} aria-label="Toggle sidebar" title="Show or hide sidebar">
-          <span className="sidebar-close-icon"><PanelLeftClose size={19} /></span>
-          <span className="sidebar-open-icon"><PanelLeftOpen size={19} /></span>
-        </button>
         <NavLink to="/" className="sidebar-brand-icon" aria-label="PlacementAI overview" onClick={onNavigate}>
-          <img src="/placementai-icon.png" alt="" />
+          <PlacementLogo />
         </NavLink>
         <div className="sidebar-content"><p className="text-[15px] font-semibold">PlacementAI</p><p className="text-[10px] text-zinc-500">CAREER WORKSPACE</p></div>
       </div>
+      <button type="button" className="sidebar-toggle sidebar-edge-toggle" onClick={onToggle} aria-label="Toggle sidebar" title="Show or hide sidebar">
+        <span className="sidebar-close-icon"><PanelLeftClose size={17} /></span>
+        <span className="sidebar-open-icon"><PanelLeftOpen size={17} /></span>
+      </button>
       <div className="sidebar-content sidebar-details">
         <div className="rounded-xl border border-line bg-panel px-3 py-3">
           <p className="truncate text-sm font-semibold">{user?.name || 'Student workspace'}</p>

@@ -14,12 +14,23 @@ function CodeBlock({ text }) {
   return <div className="relative my-3"><button type="button" className="assistant-icon absolute right-2 top-2" onClick={copy} aria-label="Copy code">{copied ? <Check size={15}/> : <Copy size={15}/>}</button><pre className="overflow-x-auto pr-10"><code>{text}</code></pre></div>
 }
 
+function InlineText({ text }) {
+  const parts = text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>]+)/g)
+  return parts.map((part, index) => {
+    const markdown = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/)
+    const url = markdown?.[2] || (/^https?:\/\//.test(part) ? part.replace(/[.,;!?]+$/, '') : '')
+    if (!url) return <span key={index}>{part.replace(/\*\*(.*?)\*\*/g, '$1')}</span>
+    return <span key={index}><a className="assistant-tool-link" href={url} target="_blank" rel="noopener noreferrer">{markdown?.[1] || url}</a>
+      {!markdown && part.slice(url.length)}</span>
+  })
+}
+
 export function MessageText({ text }) {
   return <div className="assistant-message-text">{String(text || '').split(String.fromCharCode(96).repeat(3)).map((part, index) =>
     index % 2 ? <CodeBlock key={index} text={part.replace(/^\w*\n/, '')}/> :
       <div key={index} className="whitespace-pre-wrap">{part.split('\n').map((line, i) =>
         /^#{1,4} /.test(line) ? <strong className="mt-2 block" key={i}>{line.replace(/^#{1,4} /, '')}</strong> :
-          <span key={i}>{line.replace(/\*\*(.*?)\*\*/g, '$1')}{'\n'}</span>)}</div>)}</div>
+          <span key={i}><InlineText text={line}/>{'\n'}</span>)}</div>)}</div>
 }
 
 function AptitudeCard({ question, onPrepare }) {
@@ -35,9 +46,15 @@ export function ToolResults({ tools = {}, activity = [], onPrepare }) {
     {activity.length > 0 && <div className="rounded-lg border border-line p-3"><p className="text-xs font-semibold">Agent activity</p>
       {activity.map((item, i) => <p key={i} className="mt-1 text-xs text-zinc-500">{typeof item === 'string' ? item : item.name.replaceAll('_', ' ') + ' · ' + item.status + ' · ' + item.duration_ms + ' ms'}</p>)}</div>}
     {tools.jobs?.map((job, i) => <article key={i} className="rounded-lg border border-line p-3"><strong>{job.title}</strong><p className="text-xs text-zinc-500">{job.company} · {job.location} · {job.provider}{job.published_date ? ' · ' + job.published_date : ''}</p>
+      {job.matched_skills?.length > 0 && <p className="mt-2 text-xs text-emerald-500">Matching skills · {job.matched_skills.join(', ')}</p>}
+      {job.location_match === false && <p className="mt-1 text-xs text-amber-500">Outside your preferred location</p>}
       {/^https?:\/\//i.test(job.job_url || '') && <a className="assistant-tool-link" href={job.job_url} target="_blank" rel="noopener noreferrer">Open listing <ExternalLink size={13}/></a>}</article>)}
     {tools.platforms?.map(platform => <article key={platform.name} className="rounded-lg border border-line p-3"><strong>{platform.name}</strong><p className="mt-1 text-sm text-zinc-500">{platform.description}</p>
       <a className="assistant-tool-link" href={platform.url} target="_blank" rel="noopener noreferrer">Visit {platform.name} <ExternalLink size={13}/></a></article>)}
+    {tools.resources?.map(resource => /^https?:\/\//i.test(resource.url || '') && <article key={resource.url} className="rounded-lg border border-line p-3">
+      <strong>{resource.name}</strong><p className="mt-1 text-sm text-zinc-500">{resource.description}</p>
+      <a className="assistant-tool-link" href={resource.url} target="_blank" rel="noopener noreferrer">Open {resource.name} <ExternalLink size={13}/></a>
+    </article>)}
     {tools.questions?.map(q => <article key={q.slug} className="rounded-lg border border-line p-3"><strong>{q.title}</strong><p className="text-xs text-zinc-500">{q.difficulty} · {q.topic}</p>{q.statement && <p className="mt-2 text-sm">{q.statement}</p>}
       <Link className="assistant-tool-link" to={'/practice/' + q.slug}>Open practice</Link></article>)}
     {tools.aptitude?.map(q => <AptitudeCard key={q.question_id} question={q} onPrepare={onPrepare}/>)}

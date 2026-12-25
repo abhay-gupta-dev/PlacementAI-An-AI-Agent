@@ -30,3 +30,49 @@
 @media(max-width:540px){.calendar-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.calendar-month{padding:9px}.calendar-month-heading{flex-wrap:wrap;gap:2px}.calendar-month-grid{grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px}.calendar-month-grid .attendance-cell{width:11px;height:11px}}
 @media(max-width:360px){.calendar-months{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.assistant-compose{display:flex;align-items:center}
+.composer-attachments{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.composer-attachment{display:inline-flex;align-items:center;gap:7px;max-width:100%;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;background:var(--panel)}
+.composer-attachment button{display:grid;place-items:center;border-radius:4px}
+.assistant-message-text a{display:inline;color:#779cf2;text-decoration:underline;overflow-wrap:anywhere}
+[data-theme="light"] .assistant-message-text a{color:#315cb4}
+
+.sidebar-edge-toggle{position:absolute;top:19px;right:5px;z-index:2;width:28px;height:28px;border-radius:50%;box-shadow:0 2px 6px #0003}
+.workspace-sidebar{overflow:visible}
+.workspace-sidebar .sidebar-toolbar{flex:none;padding-left:12px;padding-right:38px;gap:9px}
+.workspace-sidebar .sidebar-details{min-height:0;overflow-y:auto;scrollbar-width:thin}
+.sidebar-assistant-logo{width:19px;height:19px;object-fit:contain;flex:none}
+.assistant-placement-logo{width:100%;height:100%;object-fit:contain}
+.assistant-mark:has(.assistant-placement-logo){background:transparent;border-radius:10px;overflow:hidden}
+@media(min-width:1024px){
+ .workspace-sidebar[data-collapsed="true"]{width:82px}
+ .workspace-sidebar[data-collapsed="true"] .sidebar-toolbar{padding:12px 8px;justify-content:flex-start}
+ .workspace-main.sidebar-collapsed{padding-left:82px}
+}
+.attendance-card{padding:16px 20px;margin-bottom:16px;--heat-cell:11px;--heat-gap:3px;--month-gap:5px}
+.attendance-header h2{display:flex;align-items:center;gap:8px;font-size:17px;margin:0}
+.attendance-header .attendance-description{margin:3px 0 0}
+.calendar-year-heading{border:0;padding:0;margin:12px 0 4px;justify-content:flex-start;gap:8px}
+.calendar-year-heading h3{font-size:14px}
+.heatmap-scroll{overflow-x:auto;overflow-y:hidden;padding:3px 2px 7px;scrollbar-width:thin}
+.heatmap-content{width:max-content}
+.heatmap-months{height:19px;position:relative;margin-left:29px}
+.heatmap-months span{position:absolute;top:0;font-size:10px;color:#8795a8;white-space:nowrap}
+.heatmap-body{display:flex;gap:5px}
+.heatmap-weekdays{display:grid;grid-template-rows:repeat(7,var(--heat-cell));gap:var(--heat-gap);width:24px;font-size:9px;line-height:var(--heat-cell);color:#8795a8}
+.heatmap-weekdays span:nth-child(1){grid-row:1}.heatmap-weekdays span:nth-child(2){grid-row:3}.heatmap-weekdays span:nth-child(3){grid-row:5}
+.heatmap-grid{display:flex;gap:var(--heat-gap)}
+.heatmap-week{display:grid;grid-template-rows:repeat(7,var(--heat-cell));gap:var(--heat-gap);width:var(--heat-cell)}
+.heatmap-week.month-start{margin-left:var(--month-gap)}
+.heatmap-grid .attendance-cell,.attendance-legend .attendance-cell{width:var(--heat-cell);height:var(--heat-cell);border-radius:2px}
+.heatmap-grid .attendance-cell.present,.attendance-legend .attendance-cell.present{background:#38a169;border-color:#4bb47a;box-shadow:none}
+.heatmap-grid .attendance-cell.absent{background:#26333a;border-color:#303e46}
+.heatmap-grid .attendance-cell.untracked,.heatmap-grid .attendance-cell.future{background:#202a31;border:1px solid #29343b;opacity:.65}
+.heatmap-grid .attendance-cell.selected,.heatmap-grid .attendance-cell:focus-visible{outline:2px solid #80d6a0;outline-offset:1px}
+.attendance-legend{margin-top:5px}.attendance-legend>div{gap:10px}
+.heatmap-week-summary{font-size:12px;color:#8795a8;margin-top:7px}
+.attendance-selection{margin-top:5px}
+.attendance-streak{padding:5px 9px;font-size:11px}
+[data-theme="light"] .heatmap-grid .attendance-cell.absent{background:#e0e6e5;border-color:#d6dfdc}
+[data-theme="light"] .heatmap-grid .attendance-cell.untracked,[data-theme="light"] .heatmap-grid .attendance-cell.future{background:#edf0f0;border-color:#e0e5e4}
+@media(max-width:540px){.attendance-card{padding:13px 14px;--heat-cell:10px;--heat-gap:3px;--month-gap:4px}}

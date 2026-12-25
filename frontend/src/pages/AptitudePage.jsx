@@ -53,11 +53,12 @@ export default function AptitudePage() {
 function PracticeSet({ category }) {
   const [answers, setAnswers] = useState(readAnswers)
   const [topic, setTopic] = useState('All topics')
+  const [level, setLevel] = useState('All levels')
   const [order, setOrder] = useState(null)
   const [index, setIndex] = useState(0)
   const all = useMemo(() => bank.filter(q => q.category === category), [category])
   const topics = useMemo(() => [...new Set(all.map(q => q.topic))], [all])
-  const items = (order || all).filter(q => topic === 'All topics' || q.topic === topic)
+  const items = (order || all).filter(q => (topic === 'All topics' || q.topic === topic) && (level === 'All levels' || q.level === level))
   const item = items[index]
   const chosen = item ? answers[item.id] : undefined
   const attempted = all.filter(q => Number.isInteger(answers[q.id])).length
@@ -76,9 +77,14 @@ function PracticeSet({ category }) {
           {['All topics', ...topics].map(value => <option key={value}>{value}</option>)}
         </select>
       </label>
+      <label className="field-label">Difficulty
+        <select className="field-input mt-1" value={level} onChange={e => { setLevel(e.target.value); setOrder(null); setIndex(0) }}>
+          {['All levels', 'Beginner', 'Intermediate', 'Advanced', 'Challenge'].map(value => <option key={value}>{value}</option>)}
+        </select>
+      </label>
     </div>
     {item && <>
-      <p className="mt-5 text-xs text-violet-300">{item.topic} · Question {index + 1} of {items.length}</p>
+      <p className="mt-5 text-xs text-violet-300">{item.level} · {item.topic} · Question {index + 1} of {items.length}</p>
       <h2 className="mt-2 text-xl font-semibold">{item.question}</h2>
       <div className="mt-4 grid gap-2">{item.options.map((option, i) =>
         <button key={i} type="button" className={`study-option ${Number.isInteger(chosen) && i === item.answer ? 'correct' : ''} ${chosen === i && i !== item.answer ? 'incorrect' : ''}`}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, BriefcaseBusiness, Search, Sparkles } from 'lucide-react'
 import JobListingCard from '../components/JobListingCard.jsx'
 import DiscoveryHeader from '../components/DiscoveryHeader.jsx'
-import api from '../services/api.js'
+import api from '../services/api.js'import JobSearchFields from '../components/JobSearchFields.jsx'
 
 const sourceLinks = {
   'Remote OK': 'https://remoteok.com/',
@@ -43,25 +43,25 @@ function prepFor(job) {
 }
 
 export default function JobDiscovery() {
-  const [role, setRole] = useState('')
-  const [location, setLocation] = useState('')
-  const [early, setEarly] = useState(false)
+  const [form, setForm] = useState({ q: '', location: '', job_type: '', work_mode: '', experience: '' })  const role = form.q  const location = form.location
+
+
   const [results, setResults] = useState([])
   const [notes, setNotes] = useState([])
   const [pagination, setPagination] = useState({ page: 1, total: 0, has_more: false })
-  const [query, setQuery] = useState({ role: '', location: '', early: false })
+  const [query, setQuery] = useState(form)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState(null)
 
-  async function search(event, page = 1, filters = { role, location, early }) {
+  async function search(event, page = 1, filters = form) {
     event?.preventDefault()
     setBusy(true)
     setError('')
     setExpanded(null)
     try {
       const { data } = await api.get('/discovery/jobs', {
-        params: { q: filters.role, location: filters.location, early_career: filters.early, page, page_size: 24 }, timeout: 120000,
+        params: { ...filters, page, page_size: 24 }, timeout: 120000,
       })
       setResults(data.results || [])
       setNotes(data.notes || [])
@@ -81,10 +81,9 @@ export default function JobDiscovery() {
       <p className="mt-3 text-sm text-zinc-400">Search live job-board feeds and plan your preparation for each role.</p>
     </div></section>
     <form onSubmit={search} className="card mb-5 grid gap-3 p-5 md:grid-cols-[1fr_1fr_auto]">
-      <label className="field-label">Role or skill<input className="field-input mt-1" value={role} onChange={e => setRole(e.target.value)} placeholder="All roles, or e.g. software engineer" maxLength={100} /></label>
-      <label className="field-label">Location (optional)<input className="field-input mt-1" value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Remote or Berlin" maxLength={100} /></label>
+      <JobSearchFields value={form} onChange={(key, value) => setForm(current => ({ ...current, [key]: value }))}/>
       <button className="primary-button self-end" disabled={busy}><Search size={15} />{busy ? 'Searching…' : 'Search jobs'}</button>
-      <label className="flex items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={early} onChange={e => setEarly(e.target.checked)} className="accent-lime-400" /> Early-career titles only</label>
+
     </form>
     {error && <p role="alert" className="notice notice-error mb-4">{error}</p>}
     {notes.map(note => <p key={note} className="notice mb-3">{note}</p>)}

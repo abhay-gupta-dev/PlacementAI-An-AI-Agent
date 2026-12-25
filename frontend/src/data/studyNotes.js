@@ -1,4 +1,5 @@
 import { extendedChapters, extraSubjects } from './moreStudyNotes.js'
+import { expandSubjectNotes } from './expandedStudyNotes.js'
 
 // Original study summaries. Each chapter contains a concept, example and review question.
 const subject = (id, title, description, chapters, reading) => ({ id, title, description, chapters, reading })
@@ -212,3 +213,4 @@ const additional = {
 for (const item of studyNotes) item.chapters.push(...(additional[item.id] || []))
 for (const item of studyNotes) item.chapters.push(...(extendedChapters[item.id] || []))
 studyNotes.push(...extraSubjects)
+expandSubjectNotes(studyNotes)

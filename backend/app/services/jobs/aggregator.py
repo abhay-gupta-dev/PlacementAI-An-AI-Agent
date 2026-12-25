@@ -154,8 +154,28 @@ def filter_jobs(rows, keyword="", location="", remote=False, internship=False, e
     return results
 
 
-async def search_jobs(keyword="", location="", remote=False, internship=False, experience="", page=1, page_size=20):
-    key = (keyword, location, remote, internship, experience, page, page_size)
+def filter_listing_options(rows, job_type="", work_mode=""):
+    """Use explicitly reported listing fields for employment and workplace filters."""
+    output = []
+    for row in rows:
+        employment = " ".join(str(row.get(k) or "") for k in ("title", "employment_type")).casefold()
+        workplace = " ".join(str(row.get(k) or "") for k in ("location", "workplace_type")).casefold()
+        patterns = {"internship": r"\bintern(ship)?\b|\btrainee\b", "full_time": r"\bfull[ -]?time\b",
+                    "part_time": r"\bpart[ -]?time\b", "contract": r"\bcontract(or)?\b|\bfreelance\b"}
+        if job_type and not re.search(patterns[job_type], employment):
+            continue
+        if work_mode == "remote" and row.get("remote_status") is not True and not re.search(r"\bremote\b", workplace):
+            continue
+        if work_mode == "hybrid" and not re.search(r"\bhybrid\b", workplace):
+            continue
+        if work_mode == "onsite" and not re.search(r"\bon[ -]?site\b|\bin[ -]?office\b", workplace):
+            continue
+        output.append(row)
+    return output
+
+
+async def search_jobs(keyword="", location="", remote=False, internship=False, experience="", page=1, page_size=20, job_type="", work_mode=""):
+    key = (keyword, location, remote, internship, experience, page, page_size, job_type, work_mode)
     cached = _search_cache.get(key)
     if cached and time.monotonic() - cached[0] < max(60, settings.job_cache_ttl):
         return cached[1]
@@ -163,6 +183,7 @@ async def search_jobs(keyword="", location="", remote=False, internship=False, e
     feeds = await asyncio.gather(*(fetch_feed(name) for name in names))
     rows = deduplicate([row for feed, _ in feeds for row in feed])
     rows = filter_jobs(rows, keyword, location, remote, internship, experience)
+    rows = filter_listing_options(rows, job_type, work_mode)
     rows.sort(key=lambda row: (normalized(row["title"]) == normalized(keyword), row["published_date"] or ""), reverse=True)
     rows = diversify(rows)
     total = len(rows)

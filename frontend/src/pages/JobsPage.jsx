@@ -4,12 +4,13 @@ import JobListingCard from '../components/JobListingCard.jsx'
 import api from '../services/api.js'
 import { ErrorNotice, Loading, PageHeading } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import JobSearchFields from '../components/JobSearchFields.jsx'
 
 const statuses = ['saved', 'applied', 'interviewing', 'rejected', 'offer', 'archived']
 
 export default function JobsPage() {
   const { user } = useAuth()
-  const [form, setForm] = useState({ q: user?.target_role || 'software engineer', location: '', remote: false, internship: false, experience: '' })
+  const [form, setForm] = useState({ q: user?.target_role || '', location: '', job_type: '', work_mode: '', experience: '' })
   const [query, setQuery] = useState(form)
   const [data, setData] = useState({ results: [], page: 1, total: 0 })
   const [saved, setSaved] = useState([])
@@ -49,13 +50,7 @@ export default function JobsPage() {
     </div>
     {tab === 'search' ? <>
       <form className="card mb-5 grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3" onSubmit={e => { e.preventDefault(); search(form) }}>
-        <label className="field-label">Role or skills<input className="field-input mt-1" required minLength={2} value={form.q} onChange={e => change('q', e.target.value)} placeholder="Python developer"/></label>
-        <label className="field-label">Location<input className="field-input mt-1" value={form.location} onChange={e => change('location', e.target.value)} placeholder="City or country"/></label>
-        <label className="field-label">Experience<select className="field-input mt-1" value={form.experience} onChange={e => change('experience', e.target.value)}>
-          <option value="">Any level</option><option value="entry">Entry level</option><option value="mid">Mid level</option><option value="senior">Senior</option>
-        </select></label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.remote} onChange={e => change('remote', e.target.checked)}/> Remote only</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.internship} onChange={e => change('internship', e.target.checked)}/> Internships only</label>
+        <JobSearchFields value={form} onChange={change}/>
         <button className="primary-button" disabled={busy}><Search size={15}/> Search jobs</button>
       </form>
       {(data.notes || []).map(note => <p key={note} className="notice mb-3">{note}</p>)}

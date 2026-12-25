@@ -122,15 +122,33 @@ async def send_message(conversation_id: int, payload: ChatRequest, user: User = 
     if payload.document_ids is not None:
         query = query.where(AssistantDocument.id.in_(payload.document_ids))
     documents = db.scalars(query).all()
+    resume_candidates = [doc.id for doc in documents if "resume" in doc.name.lower() or "cv" in doc.name.lower()]
+    if not resume_candidates and documents and any(word in message.lower() for word in ("resume", "cv")):
+        resume_candidates = [documents[0].id]
+    if not resume_candidates:
+        for item in reversed(messages):
+            if item.get("role") == "user" and any(word in item.get("content", "").lower() for word in ("resume", "cv")):
+                resume_candidates = item.get("document_ids", [])
+                if resume_candidates:
+                    break
+    if not resume_candidates:
+        latest_resume = db.scalar(select(AssistantDocument.id).where(
+            AssistantDocument.user_id == user.id,
+            AssistantDocument.name.ilike("%resume%") | AssistantDocument.name.ilike("%cv%")
+        ).order_by(AssistantDocument.created_at.desc()).limit(1))
+        if latest_resume:
+            resume_candidates = [latest_resume]
     previous = [m["content"] for m in messages if m.get("role") == "user"][-1:]
     passages = retrieve(" ".join([*previous, message]), documents)
     sources = [{"number": i + 1, "document_id": p["document_id"], "name": p["name"], "chunk": p["chunk"]}
                for i, p in enumerate(passages)]
     result = await run_agent(message, messages, passages, payload.enabled_tools,
-                             {"user": user, "db": db}, confirmed=payload.confirm_actions)
+                             {"user": user, "db": db, "resume_document_id": resume_candidates[0] if resume_candidates else None},
+                             confirmed=payload.confirm_actions)
     reply = {"role": "assistant", "content": result["answer"], "sources": sources,
              "tools": result["structured"], "tool_activity": result["activity"]}
-    messages.extend([{"role": "user", "content": message}, reply])
+    messages.extend([{"role": "user", "content": message, "attachments": [doc.name for doc in documents],
+                      "document_ids": [doc.id for doc in documents]}, reply])
     row.messages = messages
     if len(messages) == 2:
         row.title = message[:160]

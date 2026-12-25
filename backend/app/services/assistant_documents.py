@@ -55,4 +55,9 @@ def retrieve(query: str, documents, limit: int = 6) -> list[dict]:
         if score:
             ranked.append((score, item))
     ranked.sort(key=lambda pair: pair[0], reverse=True)
+    if not ranked and re.search(r"\b(review|summari[sz]e|summary|analy[sz]e|check)\b", query, re.I):
+        # General requests such as "review my resume" may have no matching words.
+        # Include an opening passage from each selected document before filling the budget.
+        first = [item for item in candidates if item["chunk"] == 0]
+        return first[:limit]
     return [item for _, item in ranked[:limit]]
