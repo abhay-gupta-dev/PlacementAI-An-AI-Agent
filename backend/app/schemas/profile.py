@@ -43,6 +43,26 @@ class ProfileUpdate(BaseModel):
         return value
 
 
+class ProfilePhotoUpdate(BaseModel):
+    profile_photo: str | None = Field(..., max_length=1_400_100)
+
+    @field_validator('profile_photo')
+    @classmethod
+    def validate_profile_photo(cls, value):
+        if value is None:
+            return value
+        header, separator, encoded = value.partition(',')
+        if not separator or header not in {'data:image/jpeg;base64', 'data:image/png;base64', 'data:image/webp;base64'}:
+            raise ValueError('Profile photo must be a JPEG, PNG or WebP data URL.')
+        try:
+            image = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError('Profile photo data is invalid.') from exc
+        if not image or len(image) > 1_000_000:
+            raise ValueError('Profile photo must be between 1 byte and 1 MB.')
+        return value
+
+
 class ProfileResponse(BaseModel):
     id: int
     name: str

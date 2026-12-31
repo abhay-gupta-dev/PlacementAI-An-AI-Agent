@@ -4,13 +4,21 @@ from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.schemas.profile import ProfileResponse, ProfileUpdate, ProfileLinksUpdate
+from app.schemas.profile import ProfilePhotoUpdate, ProfileResponse, ProfileUpdate, ProfileLinksUpdate
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
 
 @router.get("/me", response_model=ProfileResponse)
 def get_profile(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.put("/photo", response_model=ProfileResponse)
+def update_profile_photo(payload: ProfilePhotoUpdate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    user.profile_photo = payload.profile_photo
+    db.commit()
+    db.refresh(user)
     return user
 
 

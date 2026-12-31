@@ -16,12 +16,25 @@ export default function ProfilePage() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [photoBusy, setPhotoBusy] = useState(false)
   const photoInput = useRef(null)
   function toForm(data) {
     return { ...defaults, ...data, graduation_year: data.graduation_year || '', skills: (data.skills || []).join(', '),
       profile_links: data.profile_links || [] }
   }
   function change(key, value) { setForm(current => ({ ...current, [key]: value })) }
+  async function savePhoto(photo) {
+    setPhotoBusy(true); setError(''); setMessage(photo ? 'Saving photo…' : 'Removing photo…')
+    try {
+      const { data } = await api.put('/profile/photo', { profile_photo: photo })
+      change('profile_photo', data.profile_photo)
+      await refreshUser()
+      setMessage(photo ? 'Profile photo saved.' : 'Profile photo removed.')
+    } catch (err) {
+      setMessage('')
+      setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Could not save your photo. Please try again.')
+    } finally { setPhotoBusy(false) }
+  }
   function selectPhoto(event) {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -29,7 +42,7 @@ export default function ProfilePage() {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Choose a JPG, PNG or WebP image.'); return }
     if (file.size > 1_000_000) { setError('Profile photos must be 1 MB or smaller.'); return }
     const reader = new FileReader()
-    reader.onload = () => { change('profile_photo', String(reader.result)); setError(''); setMessage('Photo selected. Save your profile to keep it.') }
+    reader.onload = () => { void savePhoto(String(reader.result)) }
     reader.onerror = () => setError('Could not read that image. Please try another file.')
     reader.readAsDataURL(file)
   }
@@ -62,11 +75,11 @@ export default function ProfilePage() {
       <section className="flex flex-wrap items-center gap-4 border-b border-line pb-4">
         {form.profile_photo ? <img src={form.profile_photo} alt="Profile" className="h-20 w-20 rounded-full border border-line object-cover" /> :
           <div className="grid h-20 w-20 place-items-center rounded-full border border-line bg-panel text-zinc-400"><UserRound size={30}/></div>}
-        <div className="min-w-0 flex-1"><h2 className="font-semibold">Profile photo</h2><p className="mt-1 text-xs text-zinc-500">JPG, PNG or WebP · up to 1 MB. Save your profile to keep changes.</p>
+        <div className="min-w-0 flex-1"><h2 className="font-semibold">Profile photo</h2><p className="mt-1 text-xs text-zinc-500">JPG, PNG or WebP · up to 1 MB. Photo changes save immediately.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="secondary-button" onClick={() => photoInput.current?.click()}><ImagePlus size={15}/> Upload photo</button>
-            {form.profile_photo && <button type="button" className="secondary-button" onClick={() => { change('profile_photo', null); setMessage('Photo removed. Save your profile to keep the change.') }}><Trash2 size={15}/> Remove photo</button>}
-            <input ref={photoInput} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto}/>
+            <button type="button" className="secondary-button" disabled={photoBusy} onClick={() => photoInput.current?.click()}><ImagePlus size={15}/> {photoBusy ? 'Saving photo…' : 'Upload photo'}</button>
+            {form.profile_photo && <button type="button" className="secondary-button" disabled={photoBusy} onClick={() => { void savePhoto(null) }}><Trash2 size={15}/> Remove photo</button>}
+            <input ref={photoInput} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} disabled={photoBusy}/>
           </div>
         </div>
       </section>
@@ -97,7 +110,7 @@ export default function ProfilePage() {
           onClick={() => change('profile_links', [...form.profile_links, { label: '', url: '' }])}><Plus size={15}/> Add profile link</button>
       </section>
       {message && <p className="notice notice-success">{message}</p>}
-      <button className="primary-button" disabled={busy || !form.preferred_job_types.length}><Save size={15}/> {busy ? 'Saving…' : 'Save profile'}</button>
+      <button className="primary-button" disabled={busy || photoBusy || !form.preferred_job_types.length}><Save size={15}/> {busy ? 'Saving…' : 'Save profile'}</button>
     </form>}
   </div>
 }
