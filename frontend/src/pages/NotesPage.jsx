@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Check, Search } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, Search, Youtube } from 'lucide-react'
 import { studyNotes } from '../data/studyNotes.js'
+import { videoResources } from '../data/videoResources.js'
 import { noteWalkthroughs } from '../data/noteWalkthroughs.js'
 import { PageHeading } from '../components/Ui.jsx'
 
@@ -32,7 +33,10 @@ export default function NotesPage() {
     return <div className="animate-in">
       <Link to="/notes" className="secondary-button mb-4"><ArrowLeft size={15}/> All notes</Link>
       <PageHeading eyebrow="STUDY NOTES" title={selected.title} description={selected.description}/>
-      <Link className="secondary-button mb-4" to={'/notes/community?subject=' + encodeURIComponent(selected.title)}>Community PDFs for {selected.title}</Link>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Link className="secondary-button" to={'/notes/community?subject=' + encodeURIComponent(selected.title)}>Community PDFs for {selected.title}</Link>
+        <a className="secondary-button" href={videoResources[selected.id]?.url} target="_blank" rel="noreferrer"><Youtube size={16}/> Learn {selected.title} on {videoResources[selected.id]?.name} ↗</a>
+      </div>
       <div className="grid items-start gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="card p-3">
           <p className="mb-3 px-2 text-xs text-zinc-500">{countRead(selected)} of {selected.chapters.length} chapters read</p>

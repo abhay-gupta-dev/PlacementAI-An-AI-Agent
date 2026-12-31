@@ -38,6 +38,10 @@ export default function ResourceHub() {
     </div> : section === 'resume' ? <>
       <section className="dashboard-orbit print-hide"><div><p className="auth-kicker"><span /> RESUME STUDIO</p><h1 className="mt-2 text-3xl font-semibold">Build and review your resume</h1><p className="mt-3 text-sm text-zinc-400">Create a printable resume or review it against a checklist.</p></div></section>
       <div className="print-hide mb-5 flex flex-wrap gap-2">
+        <a className="primary-button" href="https://www.overleaf.com/" target="_blank" rel="noreferrer">Open Overleaf ↗</a>
+        <a className="secondary-button" href="https://www.youtube.com/@JeffSu" target="_blank" rel="noreferrer">Watch resume tips on Jeff Su’s YouTube channel ↗</a>
+      </div>
+      <div className="print-hide mb-5 flex flex-wrap gap-2">
         <button className={mode === 'check' ? 'primary-button' : 'secondary-button'} onClick={() => setMode('check')}>Resume checker</button>
         <button className={mode === 'build' ? 'primary-button' : 'secondary-button'} onClick={() => setMode('build')}>Resume builder</button>
       </div>
