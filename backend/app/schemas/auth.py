@@ -23,6 +23,7 @@ class UserResponse(BaseModel):
     preferred_job_types: list[str]
     graduation_year: int | None
     skills: list[str]
+    profile_photo: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

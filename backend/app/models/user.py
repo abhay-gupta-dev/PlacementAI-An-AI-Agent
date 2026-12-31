@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, JSON, String, func
+from sqlalchemy import DateTime, Integer, JSON, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.connection import Base
@@ -21,4 +21,5 @@ class User(Base):
     graduation_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     skills: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     profile_links: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    profile_photo: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

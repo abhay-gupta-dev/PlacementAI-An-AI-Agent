@@ -31,6 +31,7 @@ def update_profile(payload: ProfileUpdate, user: User = Depends(get_current_user
     user.preferred_job_types = list(dict.fromkeys(payload.preferred_job_types))
     user.graduation_year = payload.graduation_year
     user.skills = list(dict.fromkeys(skill.strip() for skill in payload.skills if skill.strip()))
+    user.profile_photo = payload.profile_photo
     if payload.profile_links is not None:
         user.profile_links = [{"label": link.label.strip(), "url": str(link.url)} for link in payload.profile_links if link.label.strip()]
     db.commit()

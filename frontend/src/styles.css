@@ -131,6 +131,15 @@
 }
 .workspace-main .guest-workspace{min-height:0;padding:0;background:transparent;color:inherit}
 .workspace-main .guest-container{max-width:none}
+.preparation-nav{position:fixed;top:0;left:252px;right:0;z-index:50;border-bottom:1px solid var(--line);background:var(--canvas,#0d1118)}
+.workspace-main.sidebar-collapsed .preparation-nav{left:92px}
+.preparation-nav-inner{display:flex;align-items:center;gap:10px;max-width:1440px;min-height:60px;margin:0 auto;padding:8px 40px}
+.preparation-nav-spacer{height:60px;margin-bottom:24px}
+.preparation-nav-links{display:flex;min-width:0;flex:1;flex-wrap:wrap;gap:8px}
+.preparation-nav-links>.secondary-button{flex:none;white-space:nowrap}
+.preparation-account-link{display:flex;width:40px;height:40px;flex:none;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);border-radius:9999px;background:var(--panel);color:#e4e4e7;font-size:13px;font-weight:600;transition:border-color .18s,color .18s}
+.preparation-account-link:hover{border-color:#a78bfa;color:white}
+.preparation-account-photo{width:100%;height:100%;object-fit:cover}
 [data-theme="light"] .bg-\[\#101013\],
 [data-theme="light"] .bg-\[\#17171b\],
 [data-theme="light"] .bg-\[\#202025\],
@@ -238,6 +247,10 @@
 }
 @media(max-width:1023px){
  .workspace-main{padding-left:0;padding-top:52px}
+ .preparation-nav{top:52px;left:0}
+ .preparation-nav-inner{min-height:56px;padding:8px 12px}
+ .preparation-nav-spacer{height:56px;margin-bottom:24px}
+ .preparation-nav-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
  .workspace-sidebar[data-mobile-open="false"]{display:none}
  .workspace-sidebar[data-mobile-open="true"]{width:min(280px,85vw)}
  .workspace-sidebar[data-mobile-open="true"] .sidebar-content,
@@ -256,8 +269,6 @@
 @media(max-width:1023px){
  .mobile-workspace-bar{display:flex}
  .workspace-main{padding-top:52px}
- .preparation-nav-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
- .preparation-nav-links>.secondary-button{flex:none;white-space:nowrap}
 }
 @supports(padding:env(safe-area-inset-top)){
  .assistant-top{padding-top:max(12px,env(safe-area-inset-top))}

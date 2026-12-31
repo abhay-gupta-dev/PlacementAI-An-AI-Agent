@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { ExternalLink, Plus, Save, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ExternalLink, ImagePlus, Plus, Save, Trash2, UserRound } from 'lucide-react'
 import api from '../services/api.js'
 import { ErrorNotice, Loading, PageHeading } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const defaults = { name: '', preferred_location: 'India', target_role: 'Software Engineer', coding_level: 'beginner',
-  experience_level: 'student', preferred_job_types: ['full_time', 'internship'], graduation_year: '', skills: '', profile_links: [] }
+  experience_level: 'student', preferred_job_types: ['full_time', 'internship'], graduation_year: '', skills: '', profile_links: [], profile_photo: null }
 const jobTypes = [['full_time', 'Full time'], ['internship', 'Internship'], ['contract', 'Contract']]
 const platforms = ['GitHub', 'LinkedIn', 'LeetCode', 'GeeksforGeeks', 'Codeforces', 'CodeChef', 'HackerRank', 'Other']
 
@@ -16,11 +16,23 @@ export default function ProfilePage() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const photoInput = useRef(null)
   function toForm(data) {
     return { ...defaults, ...data, graduation_year: data.graduation_year || '', skills: (data.skills || []).join(', '),
       profile_links: data.profile_links || [] }
   }
   function change(key, value) { setForm(current => ({ ...current, [key]: value })) }
+  function selectPhoto(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Choose a JPG, PNG or WebP image.'); return }
+    if (file.size > 1_000_000) { setError('Profile photos must be 1 MB or smaller.'); return }
+    const reader = new FileReader()
+    reader.onload = () => { change('profile_photo', String(reader.result)); setError(''); setMessage('Photo selected. Save your profile to keep it.') }
+    reader.onerror = () => setError('Could not read that image. Please try another file.')
+    reader.readAsDataURL(file)
+  }
   useEffect(() => {
     api.get('/profile/me').then(({ data }) => setForm(toForm(data)))
       .catch(() => setError('Could not load your profile.')).finally(() => setLoading(false))
@@ -47,6 +59,17 @@ export default function ProfilePage() {
     <PageHeading eyebrow="YOUR ACCOUNT" title="Profile & preferences" description={'Personalize your workspace for ' + (user?.email || 'your account') + '.'}/>
     <ErrorNotice error={error}/>
     {loading ? <Loading label="Loading profile…"/> : <form onSubmit={save} className="card max-w-3xl space-y-4 p-5 sm:p-6">
+      <section className="flex flex-wrap items-center gap-4 border-b border-line pb-4">
+        {form.profile_photo ? <img src={form.profile_photo} alt="Profile" className="h-20 w-20 rounded-full border border-line object-cover" /> :
+          <div className="grid h-20 w-20 place-items-center rounded-full border border-line bg-panel text-zinc-400"><UserRound size={30}/></div>}
+        <div className="min-w-0 flex-1"><h2 className="font-semibold">Profile photo</h2><p className="mt-1 text-xs text-zinc-500">JPG, PNG or WebP · up to 1 MB. Save your profile to keep changes.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="secondary-button" onClick={() => photoInput.current?.click()}><ImagePlus size={15}/> Upload photo</button>
+            {form.profile_photo && <button type="button" className="secondary-button" onClick={() => { change('profile_photo', null); setMessage('Photo removed. Save your profile to keep the change.') }}><Trash2 size={15}/> Remove photo</button>}
+            <input ref={photoInput} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto}/>
+          </div>
+        </div>
+      </section>
       <label className="field-label">Name<input className="field-input mt-1" required minLength={2} maxLength={120} value={form.name} onChange={e => change('name', e.target.value)}/></label>
       <label className="field-label">Preferred job location<input className="field-input mt-1" required maxLength={160} value={form.preferred_location} onChange={e => change('preferred_location', e.target.value)}/></label>
       <label className="field-label">Target role<input className="field-input mt-1" required maxLength={160} value={form.target_role} onChange={e => change('target_role', e.target.value)}/></label>
