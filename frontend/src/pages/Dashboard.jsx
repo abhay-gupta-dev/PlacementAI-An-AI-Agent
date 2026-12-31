@@ -9,14 +9,17 @@ import CommunityNotesWidget from '../components/CommunityNotesWidget.jsx'
 import PracticeHistorySummary from '../components/PracticeHistorySummary.jsx'
 import ActivityHeatmap from '../components/ActivityHeatmap.jsx'
 import DashboardHero from '../components/DashboardHero.jsx'
+import { usePracticeHistory } from '../services/usePracticeHistory.js'
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const { records: externalCompletions } = usePracticeHistory()
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   useEffect(() => { api.get('/dashboard/summary').then(({ data }) => setSummary(data)).catch(e => setError(e.response?.data?.detail || 'Could not load your preparation summary.')).finally(() => setLoading(false)) }, [])
   const metrics = summary?.metrics || {}
+  const completedDsaCount = (metrics.dsa_solved || 0) + externalCompletions.length
   return <div className="animate-in">
     <DashboardHero name={user?.name?.split(' ')[0]} role={summary?.user?.target_role} location={summary?.user?.preferred_location} />
     <ErrorNotice error={error} />
@@ -25,7 +28,7 @@ export default function Dashboard() {
     {loading ? <Loading label="Loading your real activity…" /> : <>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard icon={BriefcaseBusiness} label="Jobs in your pipeline" value={metrics.jobs_saved || 0} detail={`${metrics.jobs_applied || 0} applied`} color="blue" />
-        <MetricCard icon={Code2} label="DSA problems completed" value={metrics.dsa_solved || 0} detail="Tracked practice" color="violet" />
+        <MetricCard icon={Code2} label="DSA problems completed" value={completedDsaCount} detail="PlacementAI + platform marks" color="violet" />
         <MetricCard icon={MessagesSquare} label="Mock interviews" value={metrics.interviews_completed || 0} detail={metrics.average_interview_score ? `Avg ${metrics.average_interview_score}/10` : 'No score yet'} color="lime" />
         <MetricCard icon={FileUser} label="Latest resume score" value={metrics.latest_resume_score ?? '—'} detail={metrics.latest_resume_score == null ? 'Analyze a resume first' : 'AI estimate · /100'} color="orange" />
       </section>
