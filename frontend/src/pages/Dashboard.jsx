@@ -3,11 +3,12 @@ import { ArrowRight, BookOpen, BriefcaseBusiness, Code2, FileUser, MessagesSquar
 import { Link } from 'react-router-dom'
 import api from '../services/api.js'
 import MetricCard from '../components/MetricCard.jsx'
-import { EmptyState, ErrorNotice, Loading, Panel, PageHeading } from '../components/Ui.jsx'
+import { EmptyState, ErrorNotice, Loading, Panel } from '../components/Ui.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import CommunityNotesWidget from '../components/CommunityNotesWidget.jsx'
 import PracticeHistorySummary from '../components/PracticeHistorySummary.jsx'
 import ActivityHeatmap from '../components/ActivityHeatmap.jsx'
+import DashboardHero from '../components/DashboardHero.jsx'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -17,7 +18,7 @@ export default function Dashboard() {
   useEffect(() => { api.get('/dashboard/summary').then(({ data }) => setSummary(data)).catch(e => setError(e.response?.data?.detail || 'Could not load your preparation summary.')).finally(() => setLoading(false)) }, [])
   const metrics = summary?.metrics || {}
   return <div className="animate-in">
-    <PageHeading eyebrow="YOUR PLACEMENT WORKSPACE" title={`Welcome back, ${user?.name?.split(' ')[0] || 'there'}.`} description={`${summary?.user?.target_role || 'Choose a target role'} · ${summary?.user?.preferred_location || 'Choose a location'} · Find your next opportunity and make steady progress toward it.`} />
+    <DashboardHero name={user?.name?.split(' ')[0]} role={summary?.user?.target_role} location={summary?.user?.preferred_location} />
     <ErrorNotice error={error} />
     <PracticeHistorySummary />
     <ActivityHeatmap />

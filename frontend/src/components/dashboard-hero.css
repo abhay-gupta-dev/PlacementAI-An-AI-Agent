@@ -1,0 +1,111 @@
+.dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 238px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid #414165;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 76% 45%, #34305d 0%, transparent 47%),
+    linear-gradient(115deg, #171a2b 0%, #17182b 54%, #20213b 100%);
+  box-shadow: 0 14px 40px #08091a28, inset 0 1px 0 #d2caff16;
+  color: #f5f3ff;
+}
+.dashboard-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(#b9b5ff40 1px, transparent 1px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(90deg, transparent 22%, #000 78%, transparent);
+}
+.dashboard-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.dashboard-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #b9b3ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.dashboard-hero-kicker span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a49aff;
+  box-shadow: 0 0 12px #ad9affaa;
+}
+.dashboard-hero h1 {
+  margin: 13px 0 6px;
+  font-size: clamp(28px, 3.3vw, 46px);
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -.055em;
+}
+.dashboard-hero-description { color: #b7b8ce; font-size: 14px; }
+.dashboard-hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.dashboard-hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  transition: transform .18s ease, background .18s ease;
+}
+.dashboard-hero-actions a:hover { transform: translateY(-2px); }
+.dashboard-hero-actions a:focus-visible { outline: 2px solid #bfb7ff; outline-offset: 3px; }
+.dashboard-hero-primary { background: #b8acff; color: #211a46; }
+.dashboard-hero-primary:hover { background: #d0c7ff; }
+.dashboard-hero-secondary { border: 1px solid #77729470; color: #e2dfff; background: #ffffff0b; }
+.dashboard-hero-secondary:hover { background: #ffffff18; }
+.dashboard-hero-stage {
+  --shift-x: 0px;
+  --shift-y: 0px;
+  flex: 0 1 420px;
+  min-width: 220px;
+  transform: translate(var(--shift-x), var(--shift-y));
+  transition: transform .35s ease-out;
+  pointer-events: none;
+}
+.dashboard-hero-art { display: block; width: 100%; overflow: visible; }
+.hero-planet, .hero-cube, .hero-moon { transform-box: fill-box; transform-origin: center; }
+.hero-planet { animation: hero-hover 6s ease-in-out infinite; }
+.hero-cube-one { animation: hero-hover 5s ease-in-out -1s infinite; }
+.hero-cube-two { animation: hero-hover 5.5s ease-in-out -2s infinite; }
+.hero-moon { animation: hero-hover 4.5s ease-in-out -1.5s infinite; }
+.hero-stars { animation: hero-twinkle 5s ease-in-out infinite; }
+@keyframes hero-hover {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes hero-twinkle { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+[data-theme="light"] .dashboard-hero {
+  color: #272344;
+  border-color: #c9c5e5;
+  background: radial-gradient(ellipse at 76% 45%, #d3c9ff 0%, transparent 48%),
+    linear-gradient(115deg, #f8f6ff, #edeaff 60%, #e2dcff);
+  box-shadow: 0 12px 32px #51458f15, inset 0 1px 0 #fff;
+}
+[data-theme="light"] .dashboard-hero-kicker { color: #55469d; }
+[data-theme="light"] .dashboard-hero-description { color: #595574; }
+[data-theme="light"] .dashboard-hero-secondary { color: #40376d; border-color: #b1a8d6; background: #ffffff88; }
+[data-theme="light"] .dashboard-hero-secondary:hover { background: #fff; }
+@media (max-width: 680px) {
+  .dashboard-hero { flex-direction: column; align-items: stretch; padding: 22px; gap: 0; }
+  .dashboard-hero-stage { flex: none; min-width: 0; width: min(100%, 320px); align-self: center; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-hero-stage { transform: none; transition: none; }
+  .hero-planet, .hero-cube, .hero-moon, .hero-stars { animation: none; }
+  .dashboard-hero-actions a { transition: none; }
+}
