@@ -45,26 +45,33 @@ export default function ActivityHeatmap() {
   const [summary, setSummary] = useState(null)
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
+  const [visitWarning, setVisitWarning] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [loading, setLoading] = useState(true)
   useEffect(() => {
     if (!user?.id) return
     let active = true
-    setError(''); setLoading(true)
+    setError(''); setVisitWarning(''); setLoading(true)
     async function load() {
       try {
-        await recordVisit(user.id)
+        try {
+          await recordVisit(user.id)
+        } catch {
+          if (active) setVisitWarning('Today’s visit could not be recorded yet.')
+        }
         const params = { timezone_offset_minutes: new Date().getTimezoneOffset() }
         const [calendarResult, summaryResult] = await Promise.all([
-          api.get('/dashboard/attendance/calendar', { params: { ...params, ...(year ? { year } : {}) } }),
-          api.get('/dashboard/attendance', { params }),
+          api.get('/dashboard/attendance/calendar', { timeout: 45000, params: { ...params, ...(year ? { year } : {}) } }),
+          api.get('/dashboard/attendance', { timeout: 45000, params }),
         ])
         if (active) {
           setCalendar(calendarResult.data); setSummary(summaryResult.data)
           setSelected(calendarResult.data.year === Number(summaryResult.data.today.slice(0, 4)) ? summaryResult.data.today : null)
         }
-      } catch {
-        if (active) setError('Could not load visit history. Check that the backend is running and migrations are applied.')
+      } catch (err) {
+        if (active) setError(err.response?.status === 401
+          ? 'Your session expired. Sign in again to view attendance.'
+          : 'Could not load visit history. Please retry.')
       } finally { if (active) setLoading(false) }
     }
     load()
@@ -84,6 +91,7 @@ export default function ActivityHeatmap() {
         </select>
       </label>}
     </div></div>
+    {visitWarning && !error && <div className="attendance-error" role="status">{visitWarning} <button onClick={() => setAttempt(n => n + 1)}><RefreshCw size={14}/> Retry</button></div>}
     {error ? <div className="attendance-error" role="alert">{error} <button onClick={() => setAttempt(n => n + 1)}><RefreshCw size={14}/> Retry</button></div>
       : loading ? <p className="attendance-description" role="status">Loading visit history…</p> : calendar && <>
       <div className="calendar-year-heading"><h3>{calendar.year}</h3><span>{calendar.year_days} days visited</span></div>
