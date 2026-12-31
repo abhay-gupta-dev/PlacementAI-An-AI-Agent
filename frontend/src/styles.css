@@ -256,7 +256,8 @@
 @media(max-width:1023px){
  .mobile-workspace-bar{display:flex}
  .workspace-main{padding-top:52px}
- .workspace-main .flex.flex-wrap.gap-2.border-b{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .preparation-nav-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .preparation-nav-links>.secondary-button{flex:none;white-space:nowrap}
 }
 @supports(padding:env(safe-area-inset-top)){
  .assistant-top{padding-top:max(12px,env(safe-area-inset-top))}
