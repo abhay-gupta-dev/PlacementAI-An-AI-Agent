@@ -15,7 +15,7 @@ export default function PreparationNav() {
   const { pathname } = useLocation()
   const { user } = useAuth()
   const isOverview = pathname === '/'
-  const initials = (user?.name || user?.email || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+  const initial = (user?.name?.trim().charAt(0) || user?.email?.trim().charAt(0) || '').toUpperCase()
   return <>
     <div className="preparation-nav-spacer" aria-hidden="true" />
     <nav aria-label="Placement resources" className="preparation-nav">
@@ -24,7 +24,7 @@ export default function PreparationNav() {
           {links.map(([label, path]) => <NavLink key={path} to={path} className="secondary-button">{label}</NavLink>)}
         </div>
         {isOverview && <Link to="/profile" aria-label="Open account profile" title="Account profile" className="preparation-account-link">
-          {user?.profile_photo ? <img className="preparation-account-photo" src={user.profile_photo} alt="" /> : initials || <UserRound size={18} />}
+          {user?.profile_photo ? <img className="preparation-account-photo" src={user.profile_photo} alt="" /> : initial || <UserRound size={18} />}
         </Link>}
       </div>
     </nav>
