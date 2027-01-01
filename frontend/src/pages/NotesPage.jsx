@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Check, Search, Youtube } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, Search, Youtube, ExternalLink } from 'lucide-react'
 import { studyNotes } from '../data/studyNotes.js'
 import { videoResources } from '../data/videoResources.js'
 import { noteWalkthroughs } from '../data/noteWalkthroughs.js'
@@ -35,7 +35,8 @@ export default function NotesPage() {
       <PageHeading eyebrow="STUDY NOTES" title={selected.title} description={selected.description}/>
       <div className="mb-4 flex flex-wrap gap-2">
         <Link className="secondary-button" to={'/notes/community?subject=' + encodeURIComponent(selected.title)}>Community PDFs for {selected.title}</Link>
-        <a className="secondary-button" href={videoResources[selected.id]?.url} target="_blank" rel="noreferrer"><Youtube size={16}/> Learn {selected.title} on {videoResources[selected.id]?.name} ↗</a>
+        <a className="secondary-button" href={videoResources[selected.id].url} target="_blank" rel="noopener noreferrer"><Youtube size={16}/> Learn {selected.title} on {videoResources[selected.id].name} <ExternalLink size={14}/></a>
+        <a className="secondary-button" href={'https://www.youtube.com/results?search_query=' + encodeURIComponent(selected.title + ' tutorial')} target="_blank" rel="noopener noreferrer">Search {selected.title} videos <ExternalLink size={14}/></a>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="card p-3">
@@ -82,12 +83,17 @@ export default function NotesPage() {
     <label className="notes-search mb-5"><Search className="notes-search-icon" size={18} aria-hidden="true"/>
       <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search subjects or chapters" aria-label="Search notes"/></label>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{matches.map(item =>
-      <Link className="card flex flex-col p-5 transition hover:border-zinc-500" key={item.id} to={'/notes/' + item.id}>
-        <BookOpen size={21} className="mb-3 text-violet-400"/>
-        <h2 className="font-semibold">{item.title} notes</h2>
-        <p className="mt-2 text-sm text-zinc-500">{item.description}</p>
-        <p className="mt-auto pt-4 text-xs text-zinc-500">{item.chapters.length} chapters · {countRead(item)} read</p>
-      </Link>)}</div>
+      <article className="card flex flex-col p-5 transition hover:border-zinc-500" key={item.id}>
+        <Link className="flex flex-1 flex-col rounded-md focus-visible:outline focus-visible:outline-2" to={'/notes/' + item.id}>
+          <BookOpen size={21} className="mb-3 text-violet-400"/>
+          <h2 className="font-semibold">{item.title} notes</h2>
+          <p className="mt-2 text-sm text-zinc-500">{item.description}</p>
+          <p className="mt-auto pt-4 text-xs text-zinc-500">{item.chapters.length} chapters · {countRead(item)} read</p>
+        </Link>
+        <a className="secondary-button mt-3 w-fit" href={videoResources[item.id].url} target="_blank" rel="noopener noreferrer">
+          <Youtube size={15}/> {videoResources[item.id].name} <ExternalLink size={13}/>
+        </a>
+      </article>)}</div>
     {!matches.length && <p className="empty-card">No subjects match your search.</p>}
   </div>
 }

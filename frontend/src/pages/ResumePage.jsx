@@ -27,8 +27,9 @@ export default function ResumePage() {
   return <div className="animate-in">
     <PageHeading eyebrow="RESUME STUDIO" title="Make your resume role-ready" description="Get feedback and find job listings aligned with your experience." />
     <div className="mb-5 flex flex-wrap gap-2">
-      <a className="primary-button" href="https://www.overleaf.com/" target="_blank" rel="noreferrer">Open Overleaf ↗</a>
-      <a className="secondary-button" href="https://www.youtube.com/@JeffSu" target="_blank" rel="noreferrer">Watch resume tips on Jeff Su’s YouTube channel ↗</a>
+      <a className="primary-button" href="https://www.overleaf.com/gallery/tagged/cv" target="_blank" rel="noopener noreferrer">Overleaf resume templates <span aria-hidden="true">↗</span></a>
+      <a className="secondary-button" href="https://www.youtube.com/@JeffSu" target="_blank" rel="noopener noreferrer">Jeff Su’s YouTube channel <span aria-hidden="true">↗</span></a>
+      <a className="secondary-button" href="https://www.youtube.com/watch?v=Tt08KmFfIYQ" target="_blank" rel="noopener noreferrer">Watch resume writing tips <span aria-hidden="true">↗</span></a>
       <Link className="secondary-button" to="/resume/ats">Open ATS-style checker</Link>
     </div>
     <ErrorNotice error={error}/>

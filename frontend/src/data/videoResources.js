@@ -18,6 +18,7 @@ export const videoResources = {
   'artificial-intelligence': cs50,
   'data-structures': abdulBari,
   oop: jenny,
+  noop: jenny,
   python: freeCodeCamp,
   java: freeCodeCamp,
   cpp: freeCodeCamp,
@@ -35,4 +36,8 @@ export const videoResources = {
   aptitude: gateSmashers,
   reasoning: gateSmashers,
   verbal: cs50,
+  'distributed-systems': freeCodeCamp,
+  nlp: statQuest,
+  'data-warehousing': freeCodeCamp,
+  'linear-algebra': blue3,
 }
