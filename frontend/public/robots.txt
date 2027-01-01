@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+Disallow: /login
+Disallow: /register
+Disallow: /resume
+Disallow: /jobs
+Disallow: /interview
+Disallow: /practice
+Disallow: /roadmap
+Disallow: /progress
+Disallow: /profile
+Disallow: /profiles
+Disallow: /settings
+Disallow: /assistant
+
+Sitemap: https://placement-ai-agent-sfsd.vercel.app/sitemap.xml
